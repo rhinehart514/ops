@@ -1,0 +1,11 @@
+[
+ {"query": "Why doesn't ChatGPT mention Shelfwise when people ask about bookstore inventory software?", "should_trigger": true},
+ {"query": "geo week", "should_trigger": true},
+ {"query": "Get Shelfwise listed on G2, AlternativeTo and Wikidata.", "should_trigger": true},
+ {"query": "Submit our MCP server to the Claude directory and ChatGPT plugins.", "should_trigger": true},
+ {"query": "Find more places we should be mentioned so AI recommends us.", "should_trigger": true},
+ {"query": "Audit the schema and tags on example.com.", "should_trigger": false},
+ {"query": "Why did impressions drop on our docs site this month?", "should_trigger": false},
+ {"query": "Write a launch tweet for the new feature.", "should_trigger": false},
+ {"query": "Fix the broken login on the dashboard.", "should_trigger": false}
+]

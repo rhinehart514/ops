@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+*.log
+# run output if you point OPS_HOME inside the repo
+.ops/
+examples/presence/*/panel-*.json
+examples/presence/*/footprint-*.json
+examples/presence/*/surface-*.json
+examples/presence/*/suite-*.json

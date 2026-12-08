@@ -1,0 +1,10 @@
+{
+  "name": "Shelfwise",
+  "oneLiner": "Inventory and reorder software for independent bookstores.",
+  "audience": "independent bookstores with 1-5 locations",
+  "pricing": [{ "plan": "Free", "price": 0 }, { "plan": "Store", "price": 39, "per": "month" }],
+  "support": "support@shelfwise.example",
+  "founded": "2025",
+  "profiles": { "github": "", "x": "", "linkedin": "" },
+  "confirmed": false
+}

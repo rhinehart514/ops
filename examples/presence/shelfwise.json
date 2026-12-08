@@ -1,0 +1,43 @@
+{
+  "id": "shelfwise",
+  "type": "software",
+  "brand": ["Shelfwise"],
+  "domain": "shelfwise.example",
+  "category": "inventory software for independent bookstores",
+  "competitors": ["Rival A", "Rival B", "Rival C"],
+  "prompts": [
+    "what's the best inventory system for a small bookstore",
+    "bookstore inventory software that works with Square",
+    "alternatives to spreadsheets for bookstore reorders",
+    "is there free inventory software for independent bookstores"
+  ],
+  "slugs": { "alternativeto": "", "saashub": "", "g2": "", "producthunt": "" },
+  "site": {
+    "ssr": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" },
+    "robots-named": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" },
+    "agent-markdown": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" },
+    "answer-first": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" },
+    "compare-data": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" }
+  },
+  "items": {
+    "review-sites": { "status": "todo", "url": null, "date": null, "note": "" },
+    "wikidata": { "status": "todo", "url": null, "date": null, "note": "after the first independent listing" },
+    "mcp-ready": { "status": "todo", "url": null, "date": null, "note": "" },
+    "claude-directory": { "status": "todo", "url": null, "date": null, "note": "" }
+  },
+  "agent": {
+    "endpoints": [{ "name": "public", "url": "https://shelfwise.example/mcp" }],
+    "usage": null,
+    "scores": null,
+    "items": {
+      "task-suite": { "status": "done", "url": null, "date": "2026-12-08", "experiment": null, "note": "presence/shelfwise/agent-tasks.json" },
+      "baseline": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" },
+      "usage-logging": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" }
+    },
+    "experiments": []
+  },
+  "opportunities": [
+    { "skill": "seo", "found": "2026-12-08", "source": "GSC: 'bookstore reorder spreadsheet' 900 impr, no page", "what": "free reorder calculator page", "status": "open" }
+  ],
+  "updated": "2026-12-08"
+}

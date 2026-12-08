@@ -1,0 +1,13 @@
+{
+  "projects": [
+    {
+      "id": "shelfwise",
+      "name": "Shelfwise",
+      "domain": "shelfwise.example",
+      "repo": "your-org/shelfwise",
+      "kind": "product",
+      "owner": "self",
+      "goal": "rank and get named for 'inventory software for independent bookstores'"
+    }
+  ]
+}

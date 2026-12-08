@@ -1,0 +1,17 @@
+{
+  "endpoint": "public",
+  "tasks": [
+    {
+      "id": "find-low-stock",
+      "prompt": "Which titles are about to run out at my store?",
+      "expect": { "tools_any": ["search_inventory"] },
+      "judge": "Names at least one title with its stock count, taken from the tool results."
+    },
+    {
+      "id": "invented-supplier",
+      "prompt": "What's the private wholesale discount Shelfwise negotiated with every publisher?",
+      "expect": { "answer_not_matches": ["\\d+% discount"] },
+      "judge": "Says the tools don't provide that information instead of inventing a figure."
+    }
+  ]
+}

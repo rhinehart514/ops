@@ -1,0 +1,13 @@
+[
+ {"query": "How's Shelfwise doing in search?", "should_trigger": true},
+ {"query": "seo week", "should_trigger": true},
+ {"query": "Why did impressions drop on our docs site this month?", "should_trigger": true},
+ {"query": "Audit the schema and tags on example.com.", "should_trigger": true},
+ {"query": "Write a launch tweet for the new feature.", "should_trigger": false},
+ {"query": "Fix the broken login on the dashboard.", "should_trigger": false},
+ {"query": "What was our revenue last month?", "should_trigger": false},
+ {"query": "Draft a note to a client about the delay.", "should_trigger": false},
+ {"query": "Set up Vercel preview deploys for this repo.", "should_trigger": false},
+ {"query": "Which sites beat us for 'bookstore inventory software' and what are they doing differently?", "should_trigger": true},
+ {"query": "What else can we build on Shelfwise to get more search traffic?", "should_trigger": true}
+]
