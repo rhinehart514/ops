@@ -95,7 +95,7 @@ One free, public, named thing per product that people will search for by name: a
 
 ## press-data
 
-RentHop's Rat Report ranks 311 complaints by neighborhood, per 10k residents and year over year, under one headline like "Chicago rat capital". Re-run each year, it got CBS, Fox, Patch, Time Out, Washingtonian and Boston.com coverage, and those articles now fill the rat search results ([CBS Chicago](https://www.cbsnews.com/chicago/news/study-chicago-rat-capital-u-s), [Washingtonian](https://washingtonian.com/2024/10/08/is-dc-really-the-most-rat-infested-city-in-america/)). The report page is the `seo` item `data-report`.
+A yearly data report that ranks places on one public dataset (per resident and year over year) under one quotable headline gets re-covered by TV, papers and city blogs every year it's re-run, and that coverage comes to fill the category's search results (forensics on public examples, 2026-12-08). The report page is the `seo` item `data-report`.
 
 Kit:
 - the headline, three numbers and the chart
@@ -104,11 +104,11 @@ Kit:
 
 The owner sends it. Repeat on the same calendar date each year so it becomes a recurring story.
 
-Timing and shape (RentHop forensics, 2026-12-08): its July and August editions (2018, 2019) got the widest national pickup, often the same day, Monday to Wednesday mornings. Later editions moved to October–November, where Orkin's mid-October list crowds them out. Give each city its own crown (raw-count capital, per-resident capital, biggest riser), and keep one stable hub URL with city anchors, because outlets link to `#city` rather than embed. Experiment, not proof.
+Timing and shape (forensics, 2026-12-08): editions that ran in the quiet summer weeks got the widest same-day pickup, Monday to Wednesday mornings, while editions moved into a crowded season lost out to a bigger rival's list. Give each place its own crown (largest count, largest per resident, biggest riser), and keep one stable hub URL with an anchor per place, because outlets link to `#place` rather than embed. Experiment, not proof.
 
 ## partner-pages
 
-Anticimex SMART wins its US buyer queries through about 75 near-identical SMART pages on 15 local pest-company sites it owns, not through us.anticimex.com (an 11-page site last edited 2021). Viking Pest's page dates to 2019 in Wayback; modernpest.com alone has 20 (forensics 2026-12-08). Without owning partners, the cheap copy is a service block or embed that partners (installers, resellers, listed pros) paste on their own sites, naming the product and linking back. Building the block is code; offering it to partners is outreach, so the owner sends.
+A category leader can win its buyer queries through dozens of near-identical product pages on the local partner sites it owns, while its own site stays small and stale (forensics 2026-12-08). Without owning partners, the cheap copy is a service block or embed that partners (installers, resellers, listed pros) paste on their own sites, naming the product and linking back. Building the block is code; offering it to partners is outreach, so the owner sends.
 
 ## installable-artifacts
 

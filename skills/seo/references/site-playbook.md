@@ -84,7 +84,7 @@ Keep the map at `$OPS_HOME/links/<id>.csv` or in the product's repo. Each run, r
 
 ## data-report
 
-RentHop's Rat Report ranks 311 complaints by neighborhood, per 10k residents and year over year, under a headline like "Chicago rat capital". It's re-run each year, and CBS, Fox, Time Out and Washingtonian covered it; those articles now fill the rat search results.
+A yearly report that ranks places on one public dataset, per resident and year over year, under a one-line headline gets re-covered by TV and papers each year it's re-run, and that coverage comes to fill the category's search results (2026-12-08).
 
 Ship a permanent page with a ranking, a per-capita number, a one-line headline, a methodology note, a CSV download and a suggested citation. The press pitch is a `geo` item.
 
