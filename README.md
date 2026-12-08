@@ -2,6 +2,7 @@
 
 Claude Code skills that get a product found, named, used, converted, shared, paid for, returned to and worth using, and keep score with outside data instead of grading their own work.
 
+- `ask`: the front door. One short router that picks the family skill for a question and hands off. It never routes outside the family.
 - `seo`: found by search. On-site checklist, Search Console, experiments judged against unchanged pages.
 - `geo`: named by AI. Off-site footprint (review sites, Wikidata, AI app directories, lists, Reddit, YouTube) and a Gemini answer panel.
 - `aao`: used by agents. Real agents (Claude Code and Codex) run real tasks against the product's live MCP server.
@@ -67,6 +68,7 @@ ln -s "$PWD/ops/skills/ret" ~/.claude/skills/ret
 ln -s "$PWD/ops/skills/mon" ~/.claude/skills/mon
 ln -s "$PWD/ops/skills/out" ~/.claude/skills/out
 ln -s "$PWD/ops/skills/use" ~/.claude/skills/use
+ln -s "$PWD/ops/skills/ask" ~/.claude/skills/ask
 
 export OPS_HOME=~/.ops                                 # the default; set it to put the ledgers elsewhere
 mkdir -p "$OPS_HOME/facts" "$OPS_HOME/presence"
