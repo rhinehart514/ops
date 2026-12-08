@@ -129,15 +129,38 @@ Lead with what happened, then the number, then what wasn't checked. No bold labe
 - Before: "**Summary:** I have successfully completed the following tasks: …"
 - After: "Done: reorder lists build in 40 seconds instead of 3 minutes. Not checked: stores with more than 10,000 titles."
 
-## Words to cut on sight
+## Words and patterns to cut on sight
 
-`leverage`, `elevate`, `seamless`, `unlock`, `empower`, `journey`, `revolutionary`, `reimagined`, `next-generation`, `cutting-edge`, `robust`, `holistic`, "big update", "excited to announce", "will help you", "in today's fast-paced world", and any noun the product invented.
+### Sentence structures
+- **The "Not X. Y." pivot:** "It's not just an API. It's your data layer." Also "Stop doing X. Start doing Y."
+- **Staccato verbless fragments:** "One schema. Fixed pricing. Zero surprises." Stacking short fragments to force punchiness.
+- **The compulsive Rule of Three:** every subhead, bullet and paragraph having three parallel clauses ("Fast, reliable, and built for scale").
+- **Rhetorical question + one-line answer:** "The result? Faster deploys." or "Sound familiar?"
+- **The "So you can..." tail:** ending feature descriptions with a generic benefit ("...so you can focus on what matters most").
+- **"Built for..." / "Designed for..." openers:** "Built for modern engineering teams." Nobody actually talks like that.
+- **Em-dash punchlines:** using an em-dash to set up a dramatic twist at the end of every other sentence.
 
-## Checks for a piece of copy
+### Word choices
+- **"Zero" as an adjective:** zero friction, zero setup, zero headaches, zero guesswork. Say no setup, or say how fast it is.
+- **Empty power verbs:** `unlock`, `supercharge`, `elevate`, `streamline`, `empower`, `transform`, `harness`, `reimagine`, `leverage`.
+- **Fake-smooth adjectives:** `seamless`, `effortless`, `frictionless`, `robust`, `intuitive`, `cutting-edge`, `production-ready`, `revolutionary`, `reimagined`, `next-generation`, `holistic`.
+- **Abstract nouns instead of specifics:** `velocity`, `clarity`, `visibility`, `alignment`, `insights`. Say what the user actually sees or gets instead.
+- **"Actually" as a crutch:** "A tool that actually works." Implies everything else is broken without proving why yours isn't.
+- **Hype & clichés:** "big update", "excited to announce", "will help you", "in today's fast-paced world", and any noun the product invented.
+
+### Tone habits
+- **Every sentence is a headline:** no plain, connective sentences — just a stack of slogans fighting for attention.
+- **Fake contrast:** "Simple, yet powerful." "Lightweight, yet comprehensive."
+- **Forced casualness:** dropping "Yep,", "Nope,", or "Spoiler:" into B2B or dev copy to sound human.
+- **The "Finally" opener:** "Finally, a billing API that doesn't get in your way."
+
+## The coffee test, and checks for any piece of copy
+
+Read the copy out loud as if you're explaining the product to another founder over coffee. Anything you'd feel embarrassed saying out loud is usually an AI tell.
 
 1. Would someone outside the field understand every word?
 2. Is it in the present tense?
 3. Is there a number where there's an announcement?
 4. Are the nouns the audience's own?
 5. Could you cut a third of it and lose nothing?
-6. Would you say it out loud to a peer?
+6. Would you say it out loud to a peer over coffee without flinching?

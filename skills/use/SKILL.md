@@ -35,6 +35,7 @@ Node 22+ for `look.mjs` (it drives system Chrome through the shared `lib/browser
 ```bash
 node scripts/look.mjs <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone] [--settle=2500]
 node scripts/coldread.mjs <id> --screen=<id> --shots=a.jpg[,b.jpg] [--compare=c.jpg] [--runs=3] [--label=before|after]
+node scripts/copycheck.mjs (<id> [--screen=<id>] | --url=<url> | --file=<path> | --text=<copy>) [--coffee] [--json]
 node scripts/floor.mjs <id>
 node scripts/eval-use.mjs <id> [--experiment=<id>]
 node scripts/ledger.mjs <id> --merge=<partial.json> | --block=<file> | --opportunities=<file>
@@ -42,6 +43,7 @@ node scripts/ledger.mjs <id> --merge=<partial.json> | --block=<file> | --opportu
 
 - `look.mjs` loads each core screen in the family's cold browser (a throwaway headless profile, Global Privacy Control on) on desktop and a phone. It saves the first screen and the full page, tabs through the page and records where focus goes and whether it shows, plus errors, horizontal overflow and layout shift. It marks its own loads (`ops-check`) on a public origin. It judges nothing.
 - `coldread.mjs` runs a reader with no context through the installed `claude` CLI ([cold-read.md](references/cold-read.md)).
+- `copycheck.mjs` flags AI copywriting tells (sentence structures, word choices, tone habits) across a live page, file, or inline text, and with `--coffee` runs the out-loud coffee test through the `claude` CLI ([voice.md](references/voice.md)).
 - `floor.mjs` runs the repo's own design lint, or reads its committed baseline, and checks the component index ([floor.md](references/floor.md)).
 - `eval-use.mjs` writes the scoreboard from its sources and says which taste files are in effect. `--experiment` says KEEP, KILL or INCONCLUSIVE for one change.
 - `ledger.mjs` writes the `use` block and `use` openings through `lib/ops.mjs`, which refuses if any other key would change.
