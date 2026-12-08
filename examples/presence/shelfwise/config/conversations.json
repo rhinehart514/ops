@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "date": "2026-12-01", "kind": "asked-price", "segment": "three-store chain" },
+    { "date": "2026-12-04", "kind": "would-pay", "segment": "single store" }
+  ]
+}

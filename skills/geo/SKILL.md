@@ -13,7 +13,7 @@ Engines name brands from what the rest of the web says about them: mentions, rev
 
 Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in the repo's `docs/ledger.md`.
 
-- Ledger: `$OPS_HOME/presence/<id>.json`, one per product, shared with `seo`, `aao` and `cro`. `geo` owns `items`; `seo` owns `site`; `aao` owns `agent` (whether agents can actually use the product's MCP server); `cro` owns `conversion` (whether visitors finish the core jobs once they land); all write `opportunities`, tagged `"skill": "geo"`, `"seo"`, `"aao"` or `"cro"`. This is the memory between runs. Shape is below.
+- Ledger: `$OPS_HOME/presence/<id>.json`, one per product, shared with `seo`, `aao`, `cro`, `plg`, `ret`, `mon` and `out`. `geo` owns `items`; `seo` owns `site`; `aao` owns `agent` (whether agents can actually use the product's MCP server); `cro` owns `conversion` (whether visitors finish the core jobs once they land); `plg`, `ret`, `mon` and `out` each own the block with their name; all write `opportunities`, tagged with their own skill name (`"skill": "geo"` for this one). This is the memory between runs. Shape is below.
 - Studying rivals: the `seo` skill's `references/forensics.md` (sitemaps, Wayback, repos, what bots get, footprint).
 - Panel and footprint runs: `$OPS_HOME/presence/<id>/panel-<date>.json`, `$OPS_HOME/presence/<id>/footprint-<date>.json`.
 - Facts: `$OPS_HOME/facts/<id>.json` (shared with `seo`). Every listing copies its facts from here. An unconfirmed fact (`"confirmed": false`) can be drafted into a kit but not submitted.

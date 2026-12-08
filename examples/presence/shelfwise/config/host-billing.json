@@ -1,0 +1,7 @@
+{
+  "source": "the host's billing dashboard, saved by the owner",
+  "fetched": "2026-12-08",
+  "rows": [
+    { "start": "2026-11-01", "end": "2026-12-01", "service": "compute", "amount_usd": 0 }
+  ]
+}

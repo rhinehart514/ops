@@ -9,3 +9,14 @@ examples/presence/*/panel-*.json
 examples/presence/*/footprint-*.json
 examples/presence/*/surface-*.json
 examples/presence/*/suite-*.json
+examples/presence/*/stranger-*.json
+!examples/presence/*/stranger-tasks.json
+examples/presence/*/funnel-*.json
+examples/presence/*/plg-*.json
+examples/presence/*/plg-*/
+examples/presence/*/ret-*.json
+examples/presence/*/mon-*
+examples/presence/*/out-*.json
+examples/presence/*/out-*/
+examples/presence/*/kits/
+examples/reports/

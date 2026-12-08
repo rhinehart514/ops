@@ -13,7 +13,7 @@ The only score is the suite. A rubric or a file count is not evidence. A change 
 
 Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in the repo's `docs/ledger.md`.
 
-- Ledger: `$OPS_HOME/presence/<id>.json`, shared with `seo` (owns `site`), `geo` (owns `items`) and `cro` (owns `conversion`). `aao` owns `agent`. All of them write `opportunities`, tagged `"skill": "aao"` for this one.
+- Ledger: `$OPS_HOME/presence/<id>.json`, shared with `seo` (owns `site`), `geo` (owns `items`), `cro` (owns `conversion`), and `plg`, `ret`, `mon` and `out` (each owns the block with its name). `aao` owns `agent`. All of them write `opportunities`, tagged `"skill": "aao"` for this one.
 - Task suite: `$OPS_HOME/presence/<id>/agent-tasks.json`. Runs: `$OPS_HOME/presence/<id>/surface-<date>.json`, `suite-<date>.json`.
 - Facts: `$OPS_HOME/facts/<id>.json`. How-to for every item, with evidence and dates: [references/playbook.md](references/playbook.md).
 - Product list and owners: `$OPS_HOME/projects.json`. Only products whose ledger has `agent.endpoints`.

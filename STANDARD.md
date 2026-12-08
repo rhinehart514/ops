@@ -14,8 +14,11 @@ Each skill owns one stage of how a product reaches people and keeps them. Togeth
 | Converted on arrival | `cro` | `conversion` | Stranger runs in a cold browser, funnel counts from the product's own sources |
 | Spread by users | `plg` | `plg` | Link previews and cold recipient loads, counts of shared links opened |
 | Reached on purpose | `out` | `out` | Deliverability checks, replies and activations credited to the signals that triggered them |
+| Paid for | `mon` | `mon` | Stripe or the product's billing tables (aggregates), provider billing per workflow, pricing pages in a cold browser |
+| Kept coming back | `ret` | `ret` | Re-entry links in a cold browser, return loops proven fired from their logs, returning users and agents counted from the product's own database and logs |
+| Worth using | `use` | `use` | The owner's accept and reject reactions in the repo's design verdicts log, cold reads by a reader with no context, prediction hit rate, `cro`'s finish rate, clicks and seconds on changed screens |
 
-Boundaries: on-site pages and indexing are `seo`. Third-party mentions and directories are `geo`. Anything an agent calls is `aao`. What happens after someone arrives is `cro`. Anything one user makes for another person is `plg`. Anything the owner sends to someone who didn't ask is `out`. When an opening belongs to another skill, write it to `opportunities` tagged with that skill. Don't build it.
+Boundaries: on-site pages and indexing are `seo`. Third-party mentions and directories are `geo`. Anything an agent calls is `aao`. What happens after someone arrives is `cro`. Anything one user makes for another person is `plg`. Anything the owner sends to someone who didn't ask is `out`. What gets charged, who pays and when the paywall appears is `mon`, and it never prices anything the product promised free. Existing users and their agents coming back to do the core job again is `ret`: `cro` ends at the first win, `plg` pulls in new people, and "what changed since" tools stay `aao`'s. `cro` asks whether a stranger can finish the job; `use` owns how the screens and the design system are built and how they feel, and `cro` hands `use` the stalls a UI causes. When an opening belongs to another skill, write it to `opportunities` tagged with that skill. Don't build it.
 
 ## Earning a place
 
@@ -33,7 +36,7 @@ A new skill joins only if all of these hold:
 
 Fixing breakage keeps a product where it is. The hunt is what moves it, so it runs every time, and once the checklist is done it is the whole run.
 
-- Each skill names its sources: the places where demand shows up before anyone files a ticket. `seo` reads search queries with no page, `geo` reads what engines cite instead of us, `aao` reads what agents ask that our tools can't answer, `cro` reads entry pages where visitors stall, `plg` reads what peers make shareable, and `out` reads stacked signals on accounts. Look for what people want that the product doesn't do yet, not only for defects.
+- Each skill names its sources: the places where demand shows up before anyone files a ticket. `seo` reads search queries with no page, `geo` reads what engines cite instead of us, `aao` reads what agents ask that our tools can't answer, `cro` reads entry pages where visitors stall, `plg` reads what peers make shareable, `ret` reads what retained users do and what the product computes but tells nobody, `mon` reads where value and cost concentrate across the other blocks, and `out` reads stacked signals on accounts. Look for what people want that the product doesn't do yet, not only for defects.
 - Read the other skills' blocks first. The best openings usually sit between two skills: a query `seo` found, a prompt `geo` lost, a call `aao` saw come back empty.
 - Look at rivals on a schedule (monthly by default): what they ship, how their first minute works, which tactics we lack.
 - Every opening carries a receipt and is ranked by reach divided by effort. Keep the top 5 `open`, mark the rest `dropped` with a reason, and never re-propose a dropped one.
@@ -57,9 +60,9 @@ Set `type` once per product in the ledger. Every skill's checklist has a column 
 
 - One file per product: `$OPS_HOME/presence/<id>.json`. One block per skill. A skill writes only its own block and `opportunities`.
 - Write it by reading, changing your block and writing it back. Never rewrite the file from memory. Other sessions may hold edits.
-- Every block has `items` (the checklist, each `todo | in-pr | kit-ready | waiting-owner | held | done | n/a` with `date` and `note`) and either `experiments` or `bets` (each with a before, an after and a verdict).
+- Every block has `items` (the checklist, each `todo | in-pr | kit-ready | waiting-owner | held | done | n/a` with `date` and `note`) and either `experiments` or `bets` (`out` keeps its bet on each of its `plays`), each with a before, an after and a verdict.
 - `done` means checked live, with the URL or run file that shows it. Never from memory.
-- Run files are dated: `$OPS_HOME/presence/<id>/<skill>-<kind>-<date>.json`. A second run that day gets `-2`.
+- Run files are dated: `$OPS_HOME/presence/<id>/<skill>-<kind>-<date>.json` (the first skills use their run's name alone, as in `panel-`, `suite-`, `stranger-` and `funnel-<date>.json`). A second run that day gets `-2`.
 - Counts are aggregate. No names, emails, IP addresses or user ids in any file.
 
 ## Evidence

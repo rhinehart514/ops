@@ -1,11 +1,15 @@
 # ops
 
-Claude Code skills that get a product found, named, used and converted, and keep score with outside data instead of grading their own work.
+Claude Code skills that get a product found, named, used, converted, shared, paid for and returned to, and keep score with outside data instead of grading their own work.
 
 - `seo`: found by search. On-site checklist, Search Console, experiments judged against unchanged pages.
 - `geo`: named by AI. Off-site footprint (review sites, Wikidata, AI app directories, lists, Reddit, YouTube) and a Gemini answer panel.
 - `aao`: used by agents. Real agents (Claude Code and Codex) run real tasks against the product's live MCP server.
-- `cro`: converted once people land. Coming soon.
+- `cro`: converted once people land. A stranger run in a cold browser on desktop and a phone, plus funnel counts from the product's own sources.
+- `plg`: spread by users. Link previews as the big unfurl bots, cold recipient loads, and counts of shared links opened and recipients who start.
+- `ret`: kept coming back. Re-entry links checked cold, return loops proven fired from their logs, returning users and agents counted.
+- `mon`: paid for. Free promises listed first, pricing pages read cold, money from Stripe or billing tables (aggregates), unit cost per workflow from provider billing.
+- `out`: reached on purpose. Signal-based outbound: two independent signals on an organization, finished work first, drafts only.
 
 ## One ledger per product
 
@@ -19,7 +23,11 @@ The skills share one file per product. Each skill owns one block and reads the o
   "site":       { "ssr": { "status": "done", "date": "2026-12-01" } },
   "items":      { "review-sites": { "status": "kit-ready" } },
   "agent":      { "scores": { "claude": 70, "codex": 80 } },
-  "conversion": {},
+  "conversion": { "mode": "readiness" },
+  "plg":        { "surfaces": [] },
+  "ret":        { "mode": "readiness" },
+  "mon":        { "commitments": [] },
+  "out":        { "plays": [] },
   "opportunities": [
     { "skill": "seo", "what": "free reorder calculator page", "status": "open" },
     { "skill": "geo", "what": "answer draft for a forum thread", "status": "dropped", "reason": "thread locked" }
@@ -27,7 +35,7 @@ The skills share one file per product. Each skill owns one block and reads the o
 }
 ```
 
-`seo` owns `site`, `geo` owns `items`, `aao` owns `agent`, `cro` will own `conversion`. The full schema is in [docs/ledger.md](docs/ledger.md).
+`seo` owns `site`, `geo` owns `items`, `aao` owns `agent`, `cro` owns `conversion`, and `plg`, `ret`, `mon` and `out` each own the block with their name. The full schema is in [docs/ledger.md](docs/ledger.md).
 
 ## The loop
 
@@ -48,14 +56,21 @@ Each skill's gotchas carry the date they were learned, so a later run can check 
 ```bash
 git clone https://github.com/rhinehart514/ops
 mkdir -p ~/.claude/skills
-ln -s "$PWD/ops/skills/seo" ~/.claude/skills/seo     # or cp -R
+ln -s "$PWD/ops/skills/seo" ~/.claude/skills/seo
 ln -s "$PWD/ops/skills/geo" ~/.claude/skills/geo
 ln -s "$PWD/ops/skills/aao" ~/.claude/skills/aao
+ln -s "$PWD/ops/skills/cro" ~/.claude/skills/cro
+ln -s "$PWD/ops/skills/plg" ~/.claude/skills/plg
+ln -s "$PWD/ops/skills/ret" ~/.claude/skills/ret
+ln -s "$PWD/ops/skills/mon" ~/.claude/skills/mon
+ln -s "$PWD/ops/skills/out" ~/.claude/skills/out
 
 export OPS_HOME=~/.ops                                 # the default; set it to put the ledgers elsewhere
 mkdir -p "$OPS_HOME/facts" "$OPS_HOME/presence"
 cp ops/examples/projects.json "$OPS_HOME/projects.json" # then replace the example product with yours
 ```
+
+Link the skills rather than copying them: the scripts import the repo's shared `lib/` by relative path.
 
 Then ask Claude Code something like "seo week", "why doesn't ChatGPT mention us" or "can agents use our MCP server". The first run creates each product's ledger from `projects.json`, the live site and `facts/<id>.json`.
 
@@ -67,6 +82,9 @@ Then ask Claude Code something like "seo week", "why doesn't ChatGPT mention us"
 - `seo`: Search Console access for your sites. The workflow calls an `seo` CLI whose commands are documented in [skills/seo/references/cli.md](skills/seo/references/cli.md). The CLI is coming to this repo in a follow-up; until then you can implement those commands yourself or run the steps by hand with Search Console.
 - `geo`: the answer panel (`scripts/panel.mjs`) needs `GOOGLE_GENERATIVE_AI_API_KEY` for a Gemini key with Google Search grounding, which needs billing on the key's Google Cloud project. Put it in the environment or in `$OPS_HOME/.env`. The footprint script (`scripts/footprint.mjs`) needs no key and uses the `gh` CLI for GitHub checks when it's signed in.
 - `aao`: the `claude` and/or `codex` CLIs installed and signed in. The suite runs on those subscriptions; no API key.
+- `cro`: the `claude` CLI signed in (the stranger run is an agent driving the pinned Playwright MCP through `npx`).
+- `plg`, `ret`, `mon` and `out`: Node 22 or later and Google Chrome for the cold browser (it drives system Chrome over the DevTools protocol; without Chrome it falls back to the Playwright MCP through `npx`).
+- Counting skills (`cro`, `plg`, `ret`, `mon`, `out`): counts come from whatever sources the ledger names (request logs, Firestore, GA4, SQL, Stripe), each read with a key or credential named by env var in the ledger and stored in the environment or `$OPS_HOME/.env`. A source that isn't set up is reported as not measured, never estimated.
 
 ## Limits
 

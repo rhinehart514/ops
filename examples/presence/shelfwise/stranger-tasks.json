@@ -1,0 +1,11 @@
+{
+  "tasks": [
+    {
+      "id": "first-reorder",
+      "entry": "/",
+      "prompt": "You run a small independent bookstore. Find out whether this site can tell you which titles to reorder this week, and get as far as seeing a reorder list.",
+      "judge": "A reorder list with at least one title was on screen, or the site said exactly what was needed to get one.",
+      "expect": { "url_any": ["/reorder"], "answer_matches": ["reorder"] }
+    }
+  ]
+}

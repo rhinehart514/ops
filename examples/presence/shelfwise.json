@@ -36,6 +36,91 @@
     },
     "experiments": []
   },
+  "sources": {
+    "requests": {"kind": "access-log", "file": "/var/log/nginx/shelfwise.access.log", "retention_days": 30},
+    "db": {"kind": "sql", "url_env": "SHELFWISE_DB_URL"},
+    "ga4": {"kind": "ga4", "property": "properties/000000000"},
+    "stripe": {"kind": "stripe", "key_env": "SHELFWISE_STRIPE_RK"}
+  },
+  "conversion": {
+    "jobs_file": "stranger-tasks.json",
+    "min_sample": {"entrants": 100, "conversions": 10},
+    "funnels": [
+      {"id": "signup", "label": "landing to first reorder list", "steps": [{"id": "landing", "source": "requests", "path": "^/$", "query": "none"}, {"id": "account-created", "source": "db", "sql": "select count(*) from stores where created_at >= :since and created_at < :until"}, {"id": "first-reorder", "source": "missing", "why": "reorder lists aren't logged yet"}]}
+    ],
+    "items": {"instrument-funnel": {"status": "todo", "url": null, "date": null, "experiment": null, "note": ""}},
+    "experiments": []
+  },
+  "plg": {
+    "mode": "readiness",
+    "surfaces": [
+      {"id": "shared-reorder-list", "kind": "public", "url": "/l/demo", "cta": "^start free$", "wait_s": 2, "min_text": 80, "signin_ok": false, "found_from": "the share button on a reorder list"}
+    ],
+    "peers": [],
+    "metrics": [
+      {"id": "lists-shared", "loop": "share created", "label": "reorder lists shared", "source": "db", "sql": "select count(*) from shared_lists where created_at >= :since and created_at < :until"},
+      {"id": "recipient-start", "loop": "recipient start", "source": "missing", "why": "signups don't record the list they came from yet"}
+    ],
+    "items": {"link-previews": {"status": "todo", "date": null, "url": null, "note": ""}},
+    "bets": []
+  },
+  "ret": {
+    "mode": "readiness",
+    "core_repeat_job": "open this week's reorder list and approve or skip it",
+    "coming_back": "a store active again 28+ days after signup, from the stores table",
+    "headline": "returning-stores",
+    "min_sample": {"users": 100, "returns": 10},
+    "surfaces": [
+      {"id": "weekly-list-link", "kind": "email-link", "url": "/reorder/latest", "expect": "reorder", "ok_status": "^2\\d\\d$", "wait_s": 3}
+    ],
+    "loops": [
+      {"id": "weekly-reorder", "shift": "work-while-away", "channel": "email", "trigger": "new sales since the last list", "status": "built", "probe": {"kind": "requests", "source": "requests", "path": "^/cron/reorder$", "method": "POST", "days": 7}}
+    ],
+    "email": {"used": true, "sending_domain": "shelfwise.example", "dkim_selector": null, "sample_eml": null},
+    "metrics": [
+      {"id": "returning-stores", "shift": "work-while-away", "label": "stores active again 28+ days after signup", "source": "db", "sql": "select count(*) from stores where last_active_at >= :since and last_active_at < :until and created_at < :since"},
+      {"id": "agent-returns", "shift": "agent-wake", "label": "MCP callers back in 2+ weeks", "source": "missing", "why": "MCP calls aren't logged with a caller hash yet"}
+    ],
+    "items": {"instrument-returns": {"status": "todo", "date": null, "url": null, "note": ""}},
+    "bets": []
+  },
+  "mon": {
+    "mode": "readiness",
+    "payer": {"person": "", "organization": "the store or chain", "agent": "a store's agent running reorders"},
+    "commitments": [],
+    "pages": [
+      {"id": "pricing", "url": "/pricing", "kind": "pricing"},
+      {"id": "about", "url": "/about", "kind": "about"}
+    ],
+    "peers": [],
+    "metrics": [
+      {"id": "revenue", "source": "stripe", "stat": "revenue"},
+      {"id": "checkout-started", "source": "stripe", "stat": "checkout_started"},
+      {"id": "conversations", "source": "conversations"},
+      {"id": "mcp-calls", "source": "requests", "path": "^/mcp$", "method": "POST"},
+      {"id": "all-requests", "source": "requests", "path": "."}
+    ],
+    "costs": {"providers": [{"id": "anthropic", "kind": "anthropic-admin", "key_env": "SHELFWISE_ANTHROPIC_ADMIN_KEY"}, {"id": "host", "kind": "receipt", "file": "host-billing.json"}], "workflows": [{"id": "agent-reorder", "label": "one reorder run by an agent", "providers": [{"provider": "anthropic"}, {"provider": "host"}], "volume_metric": "mcp-calls", "share_of_metric": "all-requests", "price_usd": null}]},
+    "items": {"commitments": {"status": "todo", "date": null, "note": ""}},
+    "bets": []
+  },
+  "out": {
+    "status": "active",
+    "accounts": "an independent bookstore or a small chain",
+    "rules": {"status": "allowed-with-owner-yes", "file": "AGENTS.md", "quote": ""},
+    "sender": {"name": "Shelfwise", "postal_address": null, "opt_out": "Not useful? Reply \"no\" and I won't write again."},
+    "sending": {"domain": "mail.shelfwise.example", "dkim_selector": null, "note": ""},
+    "scouts": {"careers": {"enabled": false, "role_pattern": "inventory|buyer|bookseller"}, "site-health": {"enabled": false}},
+    "scoring": {"window_days": 30, "half_life_days": 14, "min_signals": 2, "min_account_scoped": 1, "max_open": 15, "max_drafts": 3},
+    "proof": {"check_url": "", "kinds": {"*": {"requires": ["domain"], "what": "a reorder list built from the store's public catalog", "effort_hours": 0.5}}},
+    "sources": {"proof_opens": {"source": "requests"}, "replies": {"kind": "mailbox", "status": "unapproved"}, "activations": {"kind": "missing"}},
+    "channels": {"email": {"status": "reachable-unapproved"}},
+    "breakers": {"complaint_target": 0.001, "complaint_stop": 0.003, "bounce_stop": 0.02, "daily_cap": 20},
+    "min_sample": {"sends": 100, "replies": 10, "per_combo_sends": 30},
+    "items": {"rules-check": {"status": "todo", "date": null, "note": ""}},
+    "plays": [],
+    "dropped": []
+  },
   "opportunities": [
     { "skill": "seo", "found": "2026-12-08", "source": "GSC: 'bookstore reorder spreadsheet' 900 impr, no page", "what": "free reorder calculator page", "status": "open" }
   ],
