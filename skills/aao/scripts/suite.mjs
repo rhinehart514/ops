@@ -33,7 +33,7 @@ const parallel = Number(flag("parallel", "3"));
 const tasks = T.tasks.filter((t) => !only || only.has(t.id));
 // An outside agent has only the product's tools, so the test agent gets only those too.
 const SYSTEM = "You are a helpful assistant. Answer using only the tools from the connected product server. Do not run shell commands or read local files. Answer the user directly.";
-const EXCERPT = 1500;
+const EXCERPT = 4000;
 const TIMEOUT = 300_000;
 
 function run(cmd, argv, cwd, input, env = process.env) {
@@ -123,8 +123,8 @@ async function judge(task, res) {
 
 Task the user gave: ${task.prompt}
 Pass criterion: ${task.judge}
-Tool calls and the start of each result (results may be cut off; judge only what is shown):
-${res.calls.map((c) => `- ${c.tool}(${JSON.stringify(c.args ?? {}).slice(0, 200)})${c.error ? " ERROR" : c.empty ? " EMPTY" : ""}\n  ${(c.excerpt ?? "").slice(0, 1200).replace(/\s+/g, " ")}`).join("\n").slice(0, 12000) || "none"}
+Tool calls and the start of each result. Results are cut off, so an answer may correctly state facts you cannot see; fail it only for facts the shown results contradict, or for missing what the criterion requires:
+${res.calls.map((c) => `- ${c.tool}(${JSON.stringify(c.args ?? {}).slice(0, 200)})${c.error ? " ERROR" : c.empty ? " EMPTY" : ""}\n  ${(c.excerpt ?? "").slice(0, 4000).replace(/\s+/g, " ")}`).join("\n").slice(0, 20000) || "none"}
 Agent's final answer:
 """
 ${res.answer.slice(0, 6000)}
