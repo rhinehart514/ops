@@ -1,8 +1,8 @@
-# ops
+# Ask Jacob
 
 Claude Code skills that get a product found, named, used, converted, shared, paid for, returned to and worth using, and keep score with outside data instead of grading their own work.
 
-- `ask`: the front door. One short router that picks the family skill for a question and hands off. It never routes outside the family.
+- `ask`: Ask Jacob, the front door. Says one or two over-caffeinated lines, picks the family skill for the question and gets out of the way. It never routes outside the family, and the jokes never leave the chat: everything the skills ship stays plain.
 - `seo`: found by search. On-site checklist, Search Console, experiments judged against unchanged pages.
 - `geo`: named by AI. Off-site footprint (review sites, Wikidata, AI app directories, lists, Reddit, YouTube) and a Gemini answer panel.
 - `aao`: used by agents. Real agents (Claude Code and Codex) run real tasks against the product's live MCP server.
@@ -55,6 +55,21 @@ Every skill runs the same loop:
 Each skill's gotchas carry the date they were learned, so a later run can check whether they still hold.
 
 ## Install
+
+As a Claude Code plugin:
+
+```
+/plugin install ask-jacob --marketplace rhinehart514/ops
+```
+
+Then say "ask jacob" or run `/ask-jacob:ask`. The front door picks the skill; each skill is also callable directly, for example `/ask-jacob:seo`. Set up the ledgers once:
+
+```bash
+export OPS_HOME=~/.ops
+mkdir -p "$OPS_HOME/facts" "$OPS_HOME/presence"
+```
+
+Or from a clone, linking each skill:
 
 ```bash
 git clone https://github.com/rhinehart514/ops

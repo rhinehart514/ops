@@ -1,0 +1,14 @@
+{
+  "name": "ask-jacob",
+  "description": "Ask Jacob: the ops skill family for growing a product, scored by outside data.",
+  "owner": { "name": "rhinehart514", "url": "https://github.com/rhinehart514" },
+  "plugins": [
+    {
+      "name": "ask-jacob",
+      "source": "./",
+      "description": "Ten growth skills behind one front door: seo, geo, aao, cro, plg, ret, mon, out, use, and ask to route between them.",
+      "category": "productivity",
+      "tags": ["growth", "seo", "aeo", "mcp", "conversion", "design"]
+    }
+  ]
+}
