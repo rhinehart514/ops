@@ -1,11 +1,26 @@
 {
-  "name": "ask-jacob",
-  "displayName": "Ask Jacob",
+  "name": "ops",
+  "displayName": "ops",
   "version": "0.1.0",
-  "description": "Ask Jacob: ten skills that get a product found, named, used by agents, converted, shared, kept, paid for, reached and worth using, scored by outside data instead of their own opinion. One front door, one ledger per product.",
-  "author": { "name": "rhinehart514", "url": "https://github.com/rhinehart514" },
+  "description": "Ten skills that get a product found, named, used by agents, converted, shared, kept, paid for, reached and worth using, scored by outside data. Ask Jacob is the front door.",
+  "author": {
+    "name": "rhinehart514",
+    "url": "https://github.com/rhinehart514"
+  },
   "homepage": "https://github.com/rhinehart514/ops",
   "repository": "https://github.com/rhinehart514/ops",
   "license": "MIT",
-  "keywords": ["growth", "seo", "geo", "aeo", "mcp", "conversion", "retention", "pricing", "outbound", "design", "founder"]
+  "keywords": [
+    "growth",
+    "seo",
+    "geo",
+    "aeo",
+    "mcp",
+    "conversion",
+    "retention",
+    "pricing",
+    "outbound",
+    "design",
+    "founder"
+  ]
 }

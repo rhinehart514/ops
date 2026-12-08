@@ -1,13 +1,13 @@
-# Ask Jacob
+# ops
 
 Claude Code skills that get a product found, named, used, converted, shared, paid for, returned to and worth using, and keep score with outside data instead of grading their own work.
 
-- `ask`: Ask Jacob, the front door. Says one or two over-caffeinated lines, picks the family skill for the question and gets out of the way. It never routes outside the family, and the jokes never leave the chat: everything the skills ship stays plain.
+- `ask-jacob`: the front door. It picks the family skill for a question, hands off in a line or two that pass `use`'s copy check, and never routes outside the family.
 - `seo`: found by search. On-site checklist, Search Console, experiments judged against unchanged pages.
 - `geo`: named by AI. Off-site footprint (review sites, Wikidata, AI app directories, lists, Reddit, YouTube) and a Gemini answer panel.
 - `aao`: used by agents. Real agents (Claude Code and Codex) run real tasks against the product's live MCP server.
 - `cro`: converted once people land. A stranger run in a cold browser on desktop and a phone, plus funnel counts from the product's own sources.
-- `plg`: spread by users. Link previews as the big unfurl bots, cold recipient loads, and counts of shared links opened and recipients who start.
+- `plg`: spread by users. It checks how a shared link previews and opens for someone new, and counts the shares that bring people in.
 - `ret`: kept coming back. Re-entry links checked cold, return loops proven fired from their logs, returning users and agents counted.
 - `mon`: paid for. Free promises listed first, pricing pages read cold, money from Stripe or billing tables (aggregates), unit cost per workflow from provider billing.
 - `out`: reached on purpose. Signal-based outbound: two independent signals on an organization, finished work first, drafts only.
@@ -59,10 +59,10 @@ Each skill's gotchas carry the date they were learned, so a later run can check 
 As a Claude Code plugin:
 
 ```
-/plugin install ask-jacob --marketplace rhinehart514/ops
+/plugin install ops --marketplace rhinehart514/ops
 ```
 
-Then say "ask jacob" or run `/ask-jacob:ask`. The front door picks the skill; each skill is also callable directly, for example `/ask-jacob:seo`. Set up the ledgers once:
+Then say "ask jacob" or run `/ops:ask-jacob`. It picks the skill, and each skill also runs on its own, for example `/ops:seo`. Set up the ledgers once:
 
 ```bash
 export OPS_HOME=~/.ops
@@ -83,7 +83,7 @@ ln -s "$PWD/ops/skills/ret" ~/.claude/skills/ret
 ln -s "$PWD/ops/skills/mon" ~/.claude/skills/mon
 ln -s "$PWD/ops/skills/out" ~/.claude/skills/out
 ln -s "$PWD/ops/skills/use" ~/.claude/skills/use
-ln -s "$PWD/ops/skills/ask" ~/.claude/skills/ask
+ln -s "$PWD/ops/skills/ask-jacob" ~/.claude/skills/ask-jacob
 
 export OPS_HOME=~/.ops                                 # the default; set it to put the ledgers elsewhere
 mkdir -p "$OPS_HOME/facts" "$OPS_HOME/presence"
