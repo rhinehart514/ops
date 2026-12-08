@@ -87,7 +87,7 @@ $OPS_HOME/
 
   "agent": {
     "endpoints": [{ "name": "public", "url": "https://shelfwise.example/mcp" }],
-    "usage": { "cwd": "<path to repo>", "cmd": "node scripts/mcp-usage.mjs --since 30d --json", "needs": "cloud CLI signed in" },
+    "usage": { "cwd": "<path to repo>", "cmd": "<your usage summary command> --since 30d --json", "needs": "whatever that command signs in to" },
     "scores": { "date": "2026-12-08", "suite": "suite-2026-12-08.json", "claude": 70, "codex": 80 },
     "items": { "task-suite": { "status": "done", "url": null, "date": "2026-12-08", "experiment": null, "note": "" } },
     "experiments": [

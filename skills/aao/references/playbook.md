@@ -49,10 +49,10 @@ A tool that answers null or a placeholder to everyone wastes calls and invites g
 
 Every item in a result carries its canonical page URL on the product's domain, the original source URL, and the date it was checked. Agents link what they're given, and those links are how answers send people to the product. This also feeds `geo`: an agent's cited answer is a mention.
 
-## same-answer-every-client
+## compact-results
 
-Clients differ in what they pass to the model. Claude Code passes the text `content`. Others read `structuredContent`. Make the text a faithful, compact rendering of the same facts (names, counts, links), not a teaser.
-- Evidence, 2026-12-08: a listing tool's text `content` was a short summary while its `structuredContent` held the full list. Claude couldn't name the items and failed the task, while Codex passed.
+Agent clients cap how much of one tool result reaches the model. Claude Code replaces an oversized result with a "saved to a file" notice, which an agent without file tools can't open, so the task fails while the server looks healthy. Keep every default result compact (names, counts, links, dates), and put per-item detail behind a parameter such as `detail: "full"`. Check the result size of each list tool on live data, not on fixtures.
+- Evidence, 2026-12-08: a listing tool's default result was tens of thousands of characters. Claude Code got only the saved-to-file notice and couldn't name the items, while Codex read the full result. A compact default with detail on request fixed it.
 
 ## write-actions
 

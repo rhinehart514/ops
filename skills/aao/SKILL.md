@@ -32,8 +32,8 @@ node scripts/suite.mjs <id> [--agents=claude,codex] [--runs=3] [--only=a,b] [--j
 ```json
 "agent": {
   "endpoints": [{ "name": "public", "url": "https://example.com/mcp" }],
-  "usage": { "cwd": "<path to the product repo>/apps/web", "cmd": "node scripts/mcp-usage.mjs --since 30d --json", "needs": "cloud CLI signed in" },
-  "scores": { "date": "2026-12-08", "suite": "suite-2026-12-08.json", "claude": 80, "codex": 90 },
+  "usage": { "cwd": "<path to the product repo>", "cmd": "<your usage summary command> --since 30d --json", "needs": "whatever that command signs in to" },
+  "scores": { "date": "2026-12-08", "suite": "suite-2026-12-08.json", "claude": 70, "codex": 80 },
   "items": { "first-call-success": { "status": "todo", "url": null, "date": null, "experiment": null, "note": "" } },
   "experiments": [ { "id": "aao-001", "date": "", "change": "", "commit": "", "tasks": [], "before": "suite-….json", "after": null, "verdict": "pending" } ]
 }
@@ -55,7 +55,7 @@ For every product with an MCP server or agent API. How to do each one is in the 
 | `dark-tools` | no listed tool that returns null or a placeholder; hidden while its feature is off |
 | `lean-list` | every tool earns its place: overlapping tools merged, descriptions say when to use it instead of its neighbor, `tools/list` sized for agents |
 | `citable-results` | every result carries the canonical URL, source and date so agents can link and cite (feeds `geo`) |
-| `same-answer-every-client` | text `content` and `structuredContent` carry the same facts, so a client that reads only one doesn't lose them |
+| `compact-results` | every default result fits inside agent clients' per-tool output limits; detail sits behind a parameter |
 | `write-actions` | if the product's core job is a write, it's exposed with a preview or confirm step and OAuth; otherwise `n/a` |
 
 Order: `task-suite`, `baseline`, `usage-logging`, then whatever the baseline shows fails most often.
@@ -101,7 +101,6 @@ Removing a tool counts as renaming what people depend on. Hiding a tool that ret
 - Codex reads the local disk even in its read-only sandbox. On Dec 8, 2026, it answered a repo question from a local checkout of the product instead of the server. The suite fails any run with shell or file actions. Never weaken that.
 - A Codex account with ChatGPT apps may include the product's own app. Without the throwaway `CODEX_HOME` and `features.apps=false`, Codex calls the app instead of the server under test.
 - The two agents pay very different costs for the same server. 2026-12: on one server whose `tools/list` was mostly `outputSchema`, Codex's median run loaded about three times the input tokens of Claude Code's, and Codex seems to load more of that list. The cause isn't confirmed, so test it as an experiment before acting on it.
-- Claude Code passes the text `content` to the model. A tool whose text is a short summary while `structuredContent` holds the data gives Claude less than Codex. 2026-12: a listing tool whose text was a one-line summary left Claude unable to name the items Codex read from `structuredContent`.
 - 2026-12: a tool whose full result exceeded Claude Code's per-tool output limit reached Claude only as a saved-to-file notice. Keep default results compact and put detail behind a parameter.
 - The judge only sees the first 1,200 characters of each result. If a run fails because the evidence was cut off, read the full run before calling it a product defect.
 - The suite runs on your Claude and ChatGPT subscriptions. `cost_usd` in Claude runs is the list-price equivalent, not a charge. A 10-task, 2-agent, 3-run suite takes about 10 minutes.
