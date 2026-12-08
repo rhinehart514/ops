@@ -121,6 +121,21 @@
     "plays": [],
     "dropped": []
   },
+  "use": {
+    "mode": "readiness",
+    "repo": {"path": null, "ref": null, "verdicts": "design/verdicts/log.md", "cases": "design/cases"},
+    "serve": {"origin": "https://shelfwise.example", "how": "the live site, signed out"},
+    "situation": {"who": "an owner of one to five bookstores", "how_often": "weekly, before the distributor's cutoff", "stakes": "a bestseller out of stock for a week, or money tied up in titles that don't move", "job": "approve this week's reorder", "mental_model": "a list of titles running low, by section, with how many to order"},
+    "core_screens": [
+      {"id": "reorder-list", "path": "/l/demo", "job": "approve this week's reorder", "intent": "see which titles are running low and approve the order", "first_action": "approve the order", "focus_names": "approve"}
+    ],
+    "floor": {"lint": {"kind": "eslint", "cwd": ".", "cmd": "pnpm exec eslint -f json src"}, "index": {"file": "COMPONENTS.md", "dirs": ["src/components/ui", "src/components/patterns"]}},
+    "peers": [],
+    "shown": [],
+    "predictions": [],
+    "items": {"situation": {"status": "todo", "date": null, "url": null, "note": ""}},
+    "experiments": []
+  },
   "opportunities": [
     { "skill": "seo", "found": "2026-12-08", "source": "GSC: 'bookstore reorder spreadsheet' 900 impr, no page", "what": "free reorder calculator page", "status": "open" }
   ],

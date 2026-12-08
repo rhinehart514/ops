@@ -8,13 +8,15 @@ $OPS_HOME/
   facts/<id>.json               confirmed facts every page and listing copies from
   presence/<id>.json            the ledger
   presence/<id>/                run files: panel, footprint, surface, suite, forensics, stranger, funnel,
-                                plg-*, ret-*, mon-*, out-*, kits, agent-tasks.json, stranger-tasks.json
+                                plg-*, ret-*, mon-*, out-*, use-*, kits, agent-tasks.json, stranger-tasks.json
   presence/<id>/config/         per-product config the owner writes and the scripts only read
   experiments/<id>.json         seo experiments (written by the seo CLI)
   known-false-positives.json    findings checked and rejected, with reason and date
   PLAYBOOK.md                   keepers and losers by site type
   reports/<date>/INBOX.md       the one inbox (WEEK.md, week.json, GEO.md, AAO.md, CRO.md, PLG.md,
-                                RET.md, MON.md, OUT.md alongside when a skill runs on its own)
+                                RET.md, MON.md, OUT.md, USE.md alongside when a skill runs on its own)
+  taste/                        optional, private: your own taste model for use (taste.md, voice.md,
+                                references.md, predictions.log); without it use's default applies
   .env                          optional keys, e.g. GOOGLE_GENERATIVE_AI_API_KEY (never commit it)
   google.json                   optional Google credential for GA4 (or OPS_GOOGLE_CREDENTIALS)
 ```
@@ -74,6 +76,7 @@ $OPS_HOME/
 | `ret` | `ret` | return loops and whether they fired, re-entry surfaces, returning-user and agent counts, bets |
 | `mon` | `mon` | free promises, pricing pages, payer, money and unit-cost sources, rivals, bets |
 | `out` | `out` | rules check, sending domain, scouts, scoring, plays, learning from replies |
+| `use` | `use` | the product repo and its verdict log, core screens with intent, the floor's lint and index, peers, what was shown to the owner, predictions, experiments |
 | `opportunities` | all | ranked openings, each tagged with the skill that found it |
 | `updated` | all | date of the last write |
 
@@ -131,6 +134,7 @@ Every skill ranks openings by reach divided by effort, keeps the top 5 per produ
 - `geo`: prompts touched × how often engines cite that source ÷ minutes to do.
 - `aao`: tasks fixed × real-usage weight ÷ hours.
 - `cro`, `plg`, `ret`, `mon`: people or agents the opening reaches (from counts or demand) ÷ hours to build.
+- `use`: people affected (entry traffic, how often the screen is used) × how much it would move the owner's reaction or the cold read ÷ hours.
 - `out`: accounts with two or more signals ÷ hours of finished work per account.
 
 ## sources
@@ -244,6 +248,27 @@ Each block's full field list is in its skill's `SKILL.md` under "Ledger block". 
   "plays": [], "dropped": []
 }
 ```
+
+`use`:
+
+```json
+"use": {
+  "mode": "readiness",
+  "repo": { "path": null, "ref": null, "verdicts": "design/verdicts/log.md", "cases": "design/cases" },
+  "serve": { "origin": "https://shelfwise.example", "how": "the live site, signed out" },
+  "situation": { "who": "an owner of one to five bookstores", "how_often": "weekly, before the distributor's cutoff", "stakes": "a bestseller out of stock for a week, or money tied up in titles that don't move",
+                 "job": "approve this week's reorder", "mental_model": "a list of titles running low, by section, with how many to order" },
+  "core_screens": [ { "id": "reorder-list", "path": "/l/demo", "job": "approve this week's reorder",
+                      "intent": "see which titles are running low and approve the order", "first_action": "approve the order", "focus_names": "approve" } ],
+  "floor": { "lint": { "kind": "eslint", "cwd": ".", "cmd": "pnpm exec eslint -f json src" },
+             "index": { "file": "COMPONENTS.md", "dirs": ["src/components/ui", "src/components/patterns"] } },
+  "peers": [], "shown": [], "predictions": [],
+  "items": { "situation": { "status": "todo", "date": null, "url": null, "note": "" } },
+  "experiments": []
+}
+```
+
+`repo.path` falls back to the project's `path` in `projects.json`. The verdict log lives in the product's repo, one entry per reaction, headed `## <date> · <screen> · accept | reject | mixed | direction` with the owner's words on a `>` line. `use` reads it and never writes a verdict the owner didn't give. Your own taste model, if you keep one, is in `$OPS_HOME/taste/` and replaces the skill's default file by file.
 
 ## presence/<id>/config/
 

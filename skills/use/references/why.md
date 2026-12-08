@@ -1,0 +1,51 @@
+# Why design agents fail, and what `use` does instead
+
+Read this once per session, before anything else. Each section is a way design work by agents goes wrong, and the part of `use` built to stop it. They come from the accept and reject history the default taste was distilled from, where most of what was shown got rejected and every accept pointed at something real the owner could look at.
+
+## 1. Building from rules and memory, not from the person in front of the screen
+
+A layout copied from one familiar shipped product can be structurally correct and still feel like everything else. A screen organized around the builder's nouns (graph words, version words, invented objects) fails people who don't think in them. And sometimes the thing shown isn't what that kind of page is in this product at all, so its look never even gets judged.
+
+What `use` does: every run starts by writing the situation and the person's mental model. A screen that's correct by the rules but organized around our nouns has failed.
+
+## 2. Grading with checklists, while the checklist passes and the screen fails
+
+Lint, states and keyboard checks can pass through a run of rejections in a row. An agent that scores its own versions moves the number and nothing else. No rubric or model judge has been shown to predict an owner's verdict on a design.
+
+What `use` does: the floor must pass and counts for nothing toward good. The agent never scores its own work. The score is the owner's reactions, cold reads by a reader with no context, and real people finishing the job.
+
+## 3. Rules produce the safe, generic version
+
+"Avoid X" rules only remove things. They never add the thing that makes a screen worth showing someone. Pages assembled from other launch pages' sections, components built from divs, tinted cards with icons in coloured squares: each passes every rule and is called generic on sight.
+
+What `use` does: ground every direction in the best real products doing the same job, opened live that day, and say what specifically makes each one good for this person.
+
+## 4. Words instead of things you can see and do
+
+Screens that read like a letter (rows of sentences, packed copy, cells that say "N items" and an id) get rejected. Widgets with a picture or a short name, two or three numbers and the product's verbs get accepted.
+
+What `use` does: read every cell aloud as the visitor would hear it. If the page still makes sense with its sentences deleted, it works.
+
+## 5. Showing our machinery
+
+Dots and lines that stand for the design system, sparkle icons on every AI action, metric tiles with no meaning. The same shape is welcome when it's data: a square that is one record.
+
+What `use` does: every mark on the screen counts or shows something in the person's world, or it goes.
+
+## 6. Hearing a word as a layout instruction
+
+"Dense" usually means more information per glance, not tighter rows. "Like X" usually means X's composition for one kind of screen, not X's look. "Organized better" usually means a structure grasped at once, not a style.
+
+What `use` does: when the owner names a word or a reference, ask what job it does for the person, then go look at it live. Record what you learned as a case with their words.
+
+## 7. Right shape, wrong material
+
+A structure can be right and still be rejected because it was built inside the old foundation, or out of generic parts.
+
+What `use` does: when a direction is rejected, find out whether the shape or the material was rejected before changing either.
+
+## 8. Many skills, no owner
+
+Splitting design across many skills (a router, a verdict keeper with no loop, tools that import someone else's taste wholesale) means nothing looks at a screen as a person using it for a job, and nothing is measured after shipping.
+
+What `use` does: one skill owns the whole loop, from situation to verdict, and loads only the reference the current step needs.

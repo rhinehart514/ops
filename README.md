@@ -1,6 +1,6 @@
 # ops
 
-Claude Code skills that get a product found, named, used, converted, shared, paid for and returned to, and keep score with outside data instead of grading their own work.
+Claude Code skills that get a product found, named, used, converted, shared, paid for, returned to and worth using, and keep score with outside data instead of grading their own work.
 
 - `seo`: found by search. On-site checklist, Search Console, experiments judged against unchanged pages.
 - `geo`: named by AI. Off-site footprint (review sites, Wikidata, AI app directories, lists, Reddit, YouTube) and a Gemini answer panel.
@@ -10,6 +10,7 @@ Claude Code skills that get a product found, named, used, converted, shared, pai
 - `ret`: kept coming back. Re-entry links checked cold, return loops proven fired from their logs, returning users and agents counted.
 - `mon`: paid for. Free promises listed first, pricing pages read cold, money from Stripe or billing tables (aggregates), unit cost per workflow from provider billing.
 - `out`: reached on purpose. Signal-based outbound: two independent signals on an organization, finished work first, drafts only.
+- `use`: worth using. Uses the product as the person it's for on desktop and a phone, grounds every direction in live peers, and scores by the owner's reactions, cold reads and `cro`'s finish rate. Ships with a default taste and voice, and uses yours once you write your own.
 
 ## One ledger per product
 
@@ -28,6 +29,7 @@ The skills share one file per product. Each skill owns one block and reads the o
   "ret":        { "mode": "readiness" },
   "mon":        { "commitments": [] },
   "out":        { "plays": [] },
+  "use":        { "mode": "readiness" },
   "opportunities": [
     { "skill": "seo", "what": "free reorder calculator page", "status": "open" },
     { "skill": "geo", "what": "answer draft for a forum thread", "status": "dropped", "reason": "thread locked" }
@@ -35,7 +37,7 @@ The skills share one file per product. Each skill owns one block and reads the o
 }
 ```
 
-`seo` owns `site`, `geo` owns `items`, `aao` owns `agent`, `cro` owns `conversion`, and `plg`, `ret`, `mon` and `out` each own the block with their name. The full schema is in [docs/ledger.md](docs/ledger.md).
+`seo` owns `site`, `geo` owns `items`, `aao` owns `agent`, `cro` owns `conversion`, and `plg`, `ret`, `mon`, `out` and `use` each own the block with their name. The full schema is in [docs/ledger.md](docs/ledger.md).
 
 ## The loop
 
@@ -64,6 +66,7 @@ ln -s "$PWD/ops/skills/plg" ~/.claude/skills/plg
 ln -s "$PWD/ops/skills/ret" ~/.claude/skills/ret
 ln -s "$PWD/ops/skills/mon" ~/.claude/skills/mon
 ln -s "$PWD/ops/skills/out" ~/.claude/skills/out
+ln -s "$PWD/ops/skills/use" ~/.claude/skills/use
 
 export OPS_HOME=~/.ops                                 # the default; set it to put the ledgers elsewhere
 mkdir -p "$OPS_HOME/facts" "$OPS_HOME/presence"
@@ -72,7 +75,7 @@ cp ops/examples/projects.json "$OPS_HOME/projects.json" # then replace the examp
 
 Link the skills rather than copying them: the scripts import the repo's shared `lib/` by relative path.
 
-Then ask Claude Code something like "seo week", "why doesn't ChatGPT mention us" or "can agents use our MCP server". The first run creates each product's ledger from `projects.json`, the live site and `facts/<id>.json`.
+Then ask Claude Code something like "seo week", "why doesn't ChatGPT mention us", "can agents use our MCP server" or "make this screen better". The first run creates each product's ledger from `projects.json`, the live site and `facts/<id>.json`.
 
 `examples/` holds a full set of files for a fictional product, Shelfwise, at `shelfwise.example`. Point `OPS_HOME` at a copy of it to try the scripts.
 
@@ -84,6 +87,7 @@ Then ask Claude Code something like "seo week", "why doesn't ChatGPT mention us"
 - `aao`: the `claude` and/or `codex` CLIs installed and signed in. The suite runs on those subscriptions; no API key.
 - `cro`: the `claude` CLI signed in (the stranger run is an agent driving the pinned Playwright MCP through `npx`).
 - `plg`, `ret`, `mon` and `out`: Node 22 or later and Google Chrome for the cold browser (it drives system Chrome over the DevTools protocol; without Chrome it falls back to the Playwright MCP through `npx`).
+- `use`: Node 22 or later and Google Chrome for `look.mjs` (the shared cold browser), and the `claude` CLI signed in for cold reads. The product's repo on disk for the floor and the verdict log. Your own taste model is optional: without `$OPS_HOME/taste/`, the default taste and voice in `skills/use/references/` are used.
 - Counting skills (`cro`, `plg`, `ret`, `mon`, `out`): counts come from whatever sources the ledger names (request logs, Firestore, GA4, SQL, Stripe), each read with a key or credential named by env var in the ledger and stored in the environment or `$OPS_HOME/.env`. A source that isn't set up is reported as not measured, never estimated.
 
 ## Limits
