@@ -27,6 +27,19 @@ A new skill joins only if all of these hold:
 4. It reads at least one other skill's block, and at least one other skill can use what it writes.
 5. It has a readiness mode that does useful work at zero traffic, and a loop mode that judges on real counts once they exist.
 6. It ran once on a real product before joining, and its gotchas come from that run.
+7. It's proactive. Every run hunts for new openings from named outside sources, not only fixes what broke, and it runs on a schedule without being asked.
+
+## Hunting for openings
+
+Fixing breakage keeps a product where it is. The hunt is what moves it, so it runs every time, and once the checklist is done it is the whole run.
+
+- Each skill names its sources: the places where demand shows up before anyone files a ticket. `seo` reads search queries with no page, `geo` reads what engines cite instead of us, `aao` reads what agents ask that our tools can't answer, `cro` reads entry pages where visitors stall, `plg` reads what peers make shareable, and `out` reads stacked signals on accounts. Look for what people want that the product doesn't do yet, not only for defects.
+- Read the other skills' blocks first. The best openings usually sit between two skills: a query `seo` found, a prompt `geo` lost, a call `aao` saw come back empty.
+- Look at rivals on a schedule (monthly by default): what they ship, how their first minute works, which tactics we lack.
+- Every opening carries a receipt and is ranked by reach divided by effort. Keep the top 5 `open`, mark the rest `dropped` with a reason, and never re-propose a dropped one.
+- An opening that belongs to another skill goes to `opportunities` tagged with that skill.
+- If a hunt finds nothing, the run says "none found" and lists the sources it checked. Silence isn't a result.
+- Each skill also checks once a month for new surfaces in its stage (new directories, new agent clients, new channels, new studies) and adds what's real to its playbook with a source and date.
 
 ## Product types
 
