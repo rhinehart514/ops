@@ -2,7 +2,7 @@
 
 Claude Code skills that get a product found, named, used, converted, shared, paid for, returned to and worth using, and keep score with outside data instead of grading their own work.
 
-- `ask-jacob`: ask Jacob which skills to use. You get the family skills that fit, highest priority first, and some mockery for having to ask.
+- `ask-jacob`: ask Jacob which skills to use. He's four coffees deep, he texts back the family skills that fit, best first, and he's honest about your odds.
 - `seo`: found by search. On-site checklist, Search Console, experiments judged against unchanged pages.
 - `geo`: named by AI. Off-site footprint (review sites, Wikidata, AI app directories, lists, Reddit, YouTube) and a Gemini answer panel.
 - `aao`: used by agents. Real agents (Claude Code and Codex) run real tasks against the product's live MCP server.
