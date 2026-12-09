@@ -33,10 +33,10 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 20+ (22+ to drive system Chrome directly), nothing to install. Run them from this skill's directory; they import the repo's shared `lib/`. Each reads the ledger and writes a dated run file. Only `ledger.mjs` writes the ledger.
 
 ```bash
-node scripts/readiness.mjs <id> [--no-browser] [--only=surfaces,loops,agent,email]
-node scripts/counts.mjs <id> [--days=28] [--only=a,b]
-node scripts/verdict.mjs <id> [--today=YYYY-MM-DD]
-node scripts/ledger.mjs <id> --block=<file> | --merge=<file> | --opportunities=<file>
+node "${CLAUDE_SKILL_DIR}/scripts/readiness.mjs" <id> [--no-browser] [--only=surfaces,loops,agent,email]
+node "${CLAUDE_SKILL_DIR}/scripts/counts.mjs" <id> [--days=28] [--only=a,b]
+node "${CLAUDE_SKILL_DIR}/scripts/verdict.mjs" <id> [--today=YYYY-MM-DD]
+node "${CLAUDE_SKILL_DIR}/scripts/ledger.mjs" <id> --block=<file> | --merge=<file> | --opportunities=<file>
 ```
 
 - `readiness.mjs` builds every URL as `https://` plus the ledger's `domain`. It runs four checks:

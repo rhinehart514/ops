@@ -26,10 +26,10 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 20+ (22+ to drive system Chrome directly), no install. Run them from this skill's directory; they import the repo's shared `lib/`. Each reads the ledger and writes a dated run file. Neither writes the ledger; the run does.
 
 ```bash
-node scripts/recipient.mjs <id> [--only=a,b] [--devices=desktop,phone] [--peers=on|off|only] [--bots=on|off] [--browser=on|off]
-node scripts/counts.mjs <id> [--days=28] [--only=a,b]
-node scripts/counts.mjs <id> --verdict [--today=YYYY-MM-DD]
-node scripts/counts.mjs <id> --ga4-events [--days=28]
+node "${CLAUDE_SKILL_DIR}/scripts/recipient.mjs" <id> [--only=a,b] [--devices=desktop,phone] [--peers=on|off|only] [--bots=on|off] [--browser=on|off]
+node "${CLAUDE_SKILL_DIR}/scripts/counts.mjs" <id> [--days=28] [--only=a,b]
+node "${CLAUDE_SKILL_DIR}/scripts/counts.mjs" <id> --verdict [--today=YYYY-MM-DD]
+node "${CLAUDE_SKILL_DIR}/scripts/counts.mjs" <id> --ga4-events [--days=28]
 ```
 
 `recipient.mjs` checks every `plg.surfaces` entry (ours) and every `plg.peers` entry (other products), and builds the base URL as `https://<domain>`:

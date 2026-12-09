@@ -23,8 +23,8 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Scripts (Node 20+, no install):
 
 ```bash
-node scripts/panel.mjs <id> [--runs=1] [--model=gemini-3.8-flash]   # asks Gemini with Google Search: named? who's named instead? which pages cited?
-node scripts/footprint.mjs <id>                                     # Wikidata, Hacker News, GitHub, directory pages, robots.txt: what exists right now
+node "${CLAUDE_SKILL_DIR}/scripts/panel.mjs" <id> [--runs=1] [--model=gemini-3.8-flash]   # asks Gemini with Google Search: named? who's named instead? which pages cited?
+node "${CLAUDE_SKILL_DIR}/scripts/footprint.mjs" <id>                                     # Wikidata, Hacker News, GitHub, directory pages, robots.txt: what exists right now
 ```
 
 Run them from this skill's directory. Both read the ledger and write their run file. The panel reads `GOOGLE_GENERATIVE_AI_API_KEY` from the environment or from `$OPS_HOME/.env`, and never prints it. The footprint's GitHub checks use the `gh` CLI when it's signed in and are skipped otherwise.

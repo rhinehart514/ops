@@ -21,8 +21,8 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Scripts (Node 20+, no install). Run them from this skill's directory. Both read the ledger:
 
 ```bash
-node scripts/surface.mjs <id>    # discovery files + tools/list per endpoint: size, output-schema share, lint
-node scripts/suite.mjs <id> [--agents=claude,codex] [--runs=3] [--only=a,b] [--judge=off]
+node "${CLAUDE_SKILL_DIR}/scripts/surface.mjs" <id>    # discovery files + tools/list per endpoint: size, output-schema share, lint
+node "${CLAUDE_SKILL_DIR}/scripts/suite.mjs" <id> [--agents=claude,codex] [--runs=3] [--only=a,b] [--judge=off]
 ```
 
 `suite.mjs` runs each task through the installed `claude` and `codex` CLIs on your own sign-ins (no API key). Each run gets an empty directory, only the product's MCP server, no web and no shell, a neutral system prompt, and none of your instructions, plugins or apps. Codex gets a throwaway `CODEX_HOME` holding only `auth.json`. A Haiku judge grades each answer against the task's criterion, using the tool results it was given. Per agent it reports pass rate, first-call success, calls, repeat calls, errors, empty results, input tokens and time.

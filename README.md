@@ -59,8 +59,11 @@ Each skill's gotchas carry the date they were learned, so a later run can check 
 As a Claude Code plugin:
 
 ```
-/plugin install ops --marketplace rhinehart514/ops
+/plugin marketplace add rhinehart514/ops
+/plugin install ops@ops
 ```
+
+Or from a shell: `claude plugin marketplace add rhinehart514/ops && claude plugin install ops@ops`. `/plugin marketplace update ops` picks up new versions.
 
 Then say "ask jacob" or run `/ops:ask-jacob`. It picks the skill, and each skill also runs on its own, for example `/ops:seo`. Set up the ledgers once:
 
