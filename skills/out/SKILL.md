@@ -28,12 +28,12 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 20+ (22+ to drive system Chrome directly), no install. Run them from this skill's directory; they import the repo's shared `lib/`. Each reads the ledger and writes a dated run file. Only `score.mjs --save`, `verdict.mjs --save` and the run itself write the ledger, and only the `out` block (`lib/ops.mjs` `writeBlock` refuses if any other key would change, or if the file changed while it worked).
 
 ```bash
-node scripts/readiness.mjs <id> [--rules-only]   # product rules, type policy, DNS auth, the law, sources
-node scripts/scout.mjs <id> [--only=a,b] [--limit=40]
-node scripts/score.mjs <id> [--save]             # resolve, fade, score, explain, hunt
-node scripts/proofcheck.mjs <id> <url>...        # cold browser, desktop and phone
-node scripts/draft.mjs <id> --copy=<file.json>   # enforces the rules, stages kits + inbox lines
-node scripts/verdict.mjs <id> [--logs=<file>] [--save]
+node "${CLAUDE_SKILL_DIR}/scripts/readiness.mjs" <id> [--rules-only]   # product rules, type policy, DNS auth, the law, sources
+node "${CLAUDE_SKILL_DIR}/scripts/scout.mjs" <id> [--only=a,b] [--limit=40]
+node "${CLAUDE_SKILL_DIR}/scripts/score.mjs" <id> [--save]             # resolve, fade, score, explain, hunt
+node "${CLAUDE_SKILL_DIR}/scripts/proofcheck.mjs" <id> <url>...        # cold browser, desktop and phone
+node "${CLAUDE_SKILL_DIR}/scripts/draft.mjs" <id> --copy=<file.json>   # enforces the rules, stages kits + inbox lines
+node "${CLAUDE_SKILL_DIR}/scripts/verdict.mjs" <id> [--logs=<file>] [--save]
 ```
 
 A script with nothing to work on says so in one line and exits cleanly: "not configured" (no `out` block, no evidence yet), `n/a` (the product's rules forbid outbound), or a network error.

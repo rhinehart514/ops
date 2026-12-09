@@ -23,8 +23,8 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 20+, no install. Run them from this skill's directory; they import the shared `lib/` at the repo root, so install by symlink, not by copying one skill. Both read the ledger and write a dated run file. Neither writes the ledger; the run does.
 
 ```bash
-node scripts/stranger.mjs <id> [--devices=desktop,phone] [--runs=3] [--only=a,b] [--model=sonnet] [--judge=off]
-node scripts/funnel.mjs <id> [--days=7] [--since=YYYY-MM-DD] [--only=funnel-a,funnel-b]
+node "${CLAUDE_SKILL_DIR}/scripts/stranger.mjs" <id> [--devices=desktop,phone] [--runs=3] [--only=a,b] [--model=sonnet] [--judge=off]
+node "${CLAUDE_SKILL_DIR}/scripts/funnel.mjs" <id> [--days=7] [--since=YYYY-MM-DD] [--only=funnel-a,funnel-b]
 ```
 
 `stranger.mjs` runs each job through the installed `claude` CLI on your own sign-in (no API key). Each run gets an empty directory, a neutral "first-time visitor" system prompt, none of your settings, and only a browser: the pinned Playwright MCP from the repo's `lib/browser.mjs` (`--isolated --headless`), which is its own throwaway browser, never your Chrome. This is the one place an agent drives the browser, so it needs Playwright's tools; every script-driven check in the family uses system Chrome instead. Phone runs emulate an iPhone 15; desktop is 1440×900. The shared init script loads into every page to:

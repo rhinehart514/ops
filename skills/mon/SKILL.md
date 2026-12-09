@@ -27,10 +27,10 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 22+ (it drives system Chrome over the DevTools protocol with the built-in WebSocket) and nothing to install. Run them from this skill's directory; they import the repo's shared `lib/`. Each reads the ledger and writes a dated run file. Only `verdict.mjs --write` touches the ledger, and only `mon.bets[].verdict`.
 
 ```bash
-node scripts/readiness.mjs <id> [--devices=desktop,phone] [--peers=on|off|only] [--from=2025]
-node scripts/counts.mjs <id> [--days=28] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--only=a,b]
-node scripts/unitcost.mjs <id> [--days=28]
-node scripts/verdict.mjs <id> [--write]
+node "${CLAUDE_SKILL_DIR}/scripts/readiness.mjs" <id> [--devices=desktop,phone] [--peers=on|off|only] [--from=2025]
+node "${CLAUDE_SKILL_DIR}/scripts/counts.mjs" <id> [--days=28] [--since=YYYY-MM-DD] [--until=YYYY-MM-DD] [--only=a,b]
+node "${CLAUDE_SKILL_DIR}/scripts/unitcost.mjs" <id> [--days=28]
+node "${CLAUDE_SKILL_DIR}/scripts/verdict.mjs" <id> [--write]
 ```
 
 A script that has nothing to work with says so in one line and exits cleanly: "not configured" (no block, no metrics, no source), "not measurable" (a metric with no source), or a network error with nothing loaded.

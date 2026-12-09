@@ -33,12 +33,12 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 22+ for `look.mjs` (it drives system Chrome through the shared `lib/browser.mjs`), Node 20+ for the rest. No install. Run them from this skill's directory; they import the shared `lib/` at the repo root, so install by symlink. None of them writes the ledger except `ledger.mjs`.
 
 ```bash
-node scripts/look.mjs <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone] [--settle=2500]
-node scripts/coldread.mjs <id> --screen=<id> --shots=a.jpg[,b.jpg] [--compare=c.jpg] [--runs=3] [--label=before|after]
-node scripts/copycheck.mjs (<id> [--screen=<id>] | --url=<url> | --file=<path> | --text=<copy>) [--coffee] [--json]
-node scripts/floor.mjs <id>
-node scripts/eval-use.mjs <id> [--experiment=<id>]
-node scripts/ledger.mjs <id> --merge=<partial.json> | --block=<file> | --opportunities=<file>
+node "${CLAUDE_SKILL_DIR}/scripts/look.mjs" <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone] [--settle=2500]
+node "${CLAUDE_SKILL_DIR}/scripts/coldread.mjs" <id> --screen=<id> --shots=a.jpg[,b.jpg] [--compare=c.jpg] [--runs=3] [--label=before|after]
+node "${CLAUDE_SKILL_DIR}/scripts/copycheck.mjs" (<id> [--screen=<id>] | --url=<url> | --file=<path> | --text=<copy>) [--coffee] [--json]
+node "${CLAUDE_SKILL_DIR}/scripts/floor.mjs" <id>
+node "${CLAUDE_SKILL_DIR}/scripts/eval-use.mjs" <id> [--experiment=<id>]
+node "${CLAUDE_SKILL_DIR}/scripts/ledger.mjs" <id> --merge=<partial.json> | --block=<file> | --opportunities=<file>
 ```
 
 - `look.mjs` loads each core screen in the family's cold browser (a throwaway headless profile, Global Privacy Control on) on desktop and a phone. It saves the first screen and the full page, tabs through the page and records where focus goes and whether it shows, plus errors, horizontal overflow and layout shift. It marks its own loads (`ops-check`) on a public origin. It judges nothing.
