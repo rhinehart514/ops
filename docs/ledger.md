@@ -41,7 +41,7 @@ $OPS_HOME/
 ```
 
 - `kind`: `product` (yours) or `client` (a site you work on for someone else; every change stops at a PR).
-- `owner`: `self` means the agent may merge and deploy after the repo's release gate. `other` means it opens a PR and the owner merges. Anything that posts publicly, creates an account or spends money waits on a person either way; each skill's trust table says exactly what.
+- `owner`: `self` means the agent may merge and deploy after the repo's release gate. `other` (or any other value, such as a collaborator's name, or no owner at all) means it opens a PR and the owner merges. Anything that posts publicly, creates an account or spends money waits on a person either way; each skill's trust table says exactly what.
 - `path` (optional): the local checkout of `repo`. Skills that read the repo's rules (AGENTS.md on `origin/main`, by `git show`, never a checkout) look here. Without it, those checks report "not configured".
 - `goal`: one line. A product without one gets a goal question in the inbox.
 
@@ -153,6 +153,7 @@ Every skill that counts reads its sources from one place. A metric or funnel ste
 | `json` | `url`, `token_env` | `query`, `pick` (a dot path) |
 | `monitoring` | `project` | `filter`, `aligner` |
 | `log-file` | `dir`, `files`, `line` (named groups summed), `flags` | same, per step |
+| `vercel` (cro) | `team`, `project`, `host` (optional): read through the Vercel CLI, about 14 days kept, no query strings | `path`, `method`, `status`, `human` (default true), `document` (default true)
 | `stripe` (mon) | `key_env` (a restricted read-only key) | `stat`: `revenue`, `charges`, `refunds`, `checkout_started`, `checkout_completed`, `active_subscriptions`, `new_subscriptions`, `upgrades`, `downgrades` |
 | `conversations` (mon) | none: `config/conversations.json` | `kind`, `segment` |
 | `missing` | none | `why`: reported as not measured, never estimated |
@@ -265,12 +266,13 @@ Each block's full field list is in its skill's `SKILL.md` under "Ledger block". 
   "floor": { "lint": { "kind": "eslint", "cwd": ".", "cmd": "pnpm exec eslint -f json src" },
              "index": { "file": "COMPONENTS.md", "dirs": ["src/components/ui", "src/components/patterns"] } },
   "peers": [], "shown": [], "predictions": [],
+  "scores": { "date": "", "file": "use-score-….json" },
   "items": { "situation": { "status": "todo", "date": null, "url": null, "note": "" } },
   "experiments": []
 }
 ```
 
-`repo.path` falls back to the project's `path` in `projects.json`. The verdict log lives in the product's repo, one entry per reaction, headed `## <date> · <screen> · accept | reject | mixed | direction` with the owner's words on a `>` line. `use` reads it and never writes a verdict the owner didn't give. Your own taste model, if you keep one, is in `$OPS_HOME/taste/` and replaces the skill's default file by file.
+`repo.path` falls back to the project's `path` in `projects.json`. The verdict log lives in the product's repo, one entry per reaction, headed `## <date> · <screen> · accept | reject | mixed | direction`, optionally followed by `· sketch` or `· material` for whether the owner reacted to a sketch or a built screen, with the owner's words on a `>` line. `scores` points at the latest `eval-use` run. Material runs write `use-spec`, `use-crops` and `use-blind` files under `presence/<id>/`. `use` reads it and never writes a verdict the owner didn't give. Your own taste model, if you keep one, is in `$OPS_HOME/taste/` and replaces the skill's default file by file.
 
 `prd`:
 

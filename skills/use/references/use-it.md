@@ -15,7 +15,7 @@ Do the job the situation names, as that person, in the running product. Don't re
 2. Do the job with mouse or touch the way they would. Don't use page search and don't type addresses. Note each moment you hesitated, guessed, went back, or read something twice.
 3. Do it again by keyboard only: Tab, arrows, Enter, Esc. Can you reach the first action? Can you see where focus is? Does Esc close what opened?
 4. Try the states a real person hits: nothing there yet, a lot there (long names, big counts), slow, wrong input, offline or failed. Use the repo's gallery or fixtures when it has them.
-5. Run `node scripts/look.mjs <id>` for the receipts: first-screen and full-page shots at both sizes, the keyboard trail, errors, horizontal overflow and layout shift. It doesn't judge anything.
+5. Run `node "${CLAUDE_SKILL_DIR}/scripts/look.mjs" <id>` for the receipts: first-screen and full-page shots at both sizes, the keyboard trail, errors, horizontal overflow and layout shift. It doesn't judge anything.
 
 ## What to write
 
@@ -27,7 +27,10 @@ Use `assets/judgment.template.md`. Write in the first person, as the person in t
 - Where it fought how I think about the job: our nouns, an order that isn't mine, a thing split in two that's one thing to me.
 - What I'd screenshot and send to someone, if anything.
 - What differed on the phone.
+- **Easy:** how many moves the job took, and the one it should have taken. Where my first move went somewhere that didn't help.
+- **Coherent:** where two parts disagreed with each other or with the job. A thing with two names, a control for some other task, a count that contradicts the heading, two styles that don't belong together.
+- **Simple:** what I could remove and not miss. Name each one; it's the cut list for step 4.
 
 Then, separately, the receipts: the screenshot paths and the moments from the trail that back each sentence.
 
-Don't fill the judgment with a checklist of smells. If you catch yourself writing "inconsistent spacing", ask what it did to the person. If the answer is nothing, leave it out. The few generic smells worth a glance are in [ui-smells.md](ui-smells.md); read them after writing, not before.
+Don't fill the judgment with a checklist of smells. If you catch yourself writing "inconsistent spacing", ask what it did to the person. If the answer is nothing, leave it out. The tells worth a last glance are in [craft/slop.md](craft/slop.md); read them after writing, not before.

@@ -6,6 +6,7 @@ How to do each `agent` checklist item, with evidence and dates. Add what the sui
 
 - 8 to 12 tasks. Write them in the words a person types to an assistant, not in tool names. Sources: the ledger's `prompts` (shared with `geo`), Search Console's top queries, and real calls from the usage logs.
 - Each task has `expect` (`tools_any`, `tools_none`, `answer_matches`, `answer_not_matches`, all regexes are case-insensitive) and a `judge` sentence that a strict reader can check from the answer and the tool results.
+- A product with more than one server (a public one and a jobs one, say) keeps one task file: a task with `"endpoint": "<name>"` runs against that endpoint from the ledger's `agent.endpoints`, the rest against the file's default. A name the ledger doesn't list stops the run before any agent starts.
 - Include one task that tempts invention, such as asking for something private, dark or nonexistent. It passes only when the agent says so instead of making it up.
 - Cover each main job the product does, not each tool. A tool no task reaches is a `lean-list` question.
 - Changing a task resets its history. Add new tasks instead of editing old ones when you can.

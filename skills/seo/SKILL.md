@@ -1,13 +1,23 @@
 ---
 name: seo
 description: SEO runner for your products and client sites. Runs the weekly product run across every product (measure, fix what broke, build the next items on each product's site checklist, hunt for openings once the checklist is done, ship to prod, register experiments, hand the owner one inbox), works on the one project you're in (`seo analyze`, then ship), studies rival sites that win (sitemaps, Wayback, repos, what bots get), and audits client sites. Pulls Google Search Console, GA4 and Bing, judges shipped changes against unchanged pages, and checks tags, schema, robots.txt and llms.txt. Use when the owner asks about SEO, rankings, search traffic, impressions, Search Console, GA4, Bing, tags or schema, says "seo week", or wants a site (or every product) audited, optimized or checked on. Off-site AI visibility belongs to `geo`; whether agents can use the MCP server belongs to `aao`.
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'f=""; for c in "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/seo/scripts/guard.mjs" "$HOME/.claude/skills/seo/scripts/guard.mjs" "$HOME/.agents/skills/seo/scripts/guard.mjs"; do [ -f "$c" ] && { f="$c"; break; }; done; [ -z "$f" ] || node "$f"'
+  Stop:
+    - hooks:
+        - type: command
+          command: 'f=""; for c in "${CLAUDE_PLUGIN_ROOT:-/nonexistent}/skills/seo/scripts/guard.mjs" "$HOME/.claude/skills/seo/scripts/guard.mjs" "$HOME/.agents/skills/seo/scripts/guard.mjs"; do [ -f "$c" ] && { f="$c"; break; }; done; [ -z "$f" ] || node "$f"'
 ---
 
 # SEO
 
 Everything lives under one root, `OPS_HOME` (env var, default `~/.ops`). The site list is `$OPS_HOME/projects.json`: each product has `id`, `domain`, `repo`, `kind` (`product` or `client`), `owner` and `goal` (the owner's one-line search target). `owner` is `self` when you may merge and deploy, or `other` when you open a PR and someone else merges. The schema is in the repo's `docs/ledger.md`.
 
-The run calls an `seo` CLI (`seo week`, `seo analyze`, `seo experiment add`, `seo tags`, `seo audit`, `seo inbox` and a few more). Its interface is in [references/cli.md](references/cli.md). The CLI is coming to this repo in a follow-up. Until then, implement those commands yourself or run each step by hand with Search Console and the checks described there.
+The run calls an `seo` CLI (`seo week`, `seo analyze`, `seo experiment add`, `seo tags`, `seo audit`, `seo inbox` and a few more). Its interface is in [references/cli.md](references/cli.md). This repo doesn't ship one yet, so use the one you have: the command in `SEO_CLI` if that's set, otherwise `seo` on your PATH (`command -v "${SEO_CLI:-seo}"`, then `seo doctor` to see what it reaches). Use every extra command it offers (`seo extensions`, `seo history`, `seo experiment noise`, `seo plan`) where a step below calls for a deeper check. With no CLI, run each step by hand with Search Console and the checks described there, and say in the inbox which steps were manual.
 
 Three branches. Pick by what the owner asked:
 
@@ -75,7 +85,7 @@ Ownership comes from the repo's remote; when it changes, fix `owner` in `project
    - When the release gate fails for a reason specific to the repo, add the fix to that repo's AGENTS.md with the change.
 5. **Draft missing facts.** For each site without `$OPS_HOME/facts/<id>.json`, draft it from the site and repo (what it is, who it's for, pricing, support contact, profiles) with `"confirmed": false`, and list it in the inbox for the owner to confirm.
 6. **Off-site and agents.** Run the `geo` skill's run for the same products, and the `aao` skill's run for every product whose ledger has `agent.endpoints`. Their `## Off-site (geo)` and `## Agents (aao)` sections and decisions go into this week's inbox. Then run each of `cro`, `plg`, `ret`, `mon`, `out` and `use` that is installed, for every product whose ledger has that skill's block (`conversion`, `plg`, `ret`, `mon`, `out`, `use`), and add their sections too: `## Conversion (cro)`, `## Spread (plg)`, `## Retention (ret)`, `## Money (mon)`, `## Outbound (out)` and `## Design (use)`.
-7. **Write the inbox** at `$OPS_HOME/reports/<date>/INBOX.md`, then `seo inbox` to render it, and publish it wherever the owner reads it (a page, a chat message, an email to themselves). Sections in this order:
+7. **Write the inbox** at `$OPS_HOME/reports/<date>/INBOX.md`, then `seo inbox` to render it, and publish it wherever the owner reads it (a page, a chat message, an email to themselves). If `projects.json` has a top-level `inbox` (`{ "page": "<url>", "notify": true }`), republish `inbox.html` to that same page every week (read it first so the publish isn't refused) and, with `notify`, send a push notification when it's up: on a scheduled run that is the only message. Sections in this order:
    - `## Your decisions`: only what needs the owner, each a `- [ ]` item with the exact action and the minutes it takes.
    - `## Shipped this week`: a table of site, change, prod check, experiment number; then the revert commands in a code block.
    - `## Verdicts`: kept, harmed and reverted changes, with the lift.
@@ -86,7 +96,7 @@ Ownership comes from the repo's remote; when it changes, fix `owner` in `project
 ## One project
 
 1. `seo analyze --fresh` in the project's repo: verdict, the biggest leak, numbers, and what isn't measured. When the owner asks how it's doing, answer from this like an analyst and stop.
-2. To optimize: steps 3 to 5 of the weekly run (and step 6 when the owner wants off-site too) for this one site, with the same trust table and its ledger. "What else can we do" means the openings step, with forensics on the top 2 rivals. For a deep pass, also run `seo index` (Google's index status per sitemap URL).
+2. To optimize: steps 3 to 5 of the weekly run (and step 6 when the owner wants off-site too) for this one site, with the same trust table and its ledger. "What else can we do" means the openings step, with forensics on the top 2 rivals. For a deep pass, also run `seo index` (Google's index status per sitemap URL), and `seo extensions` when your CLI has it (one page per template, scored by its browser extensions on prod).
 3. Report what changed for someone searching, the before and after scores, the experiments registered, and what waits on the owner.
 
 ## Gotchas
@@ -95,7 +105,7 @@ Ownership comes from the repo's remote; when it changes, fix `owner` in `project
 - "No GA4" from an HTML scan means no GA4 tag, not no analytics. First-party tracking and consent-gated GA4 are invisible to a scan.
 - A blocked site's scores grade the block page. Say so.
 - Search Console reaches only the properties the signed-in Google account can see (`seo doctor` lists them). If your Google OAuth app is in Testing mode, its refresh token expires after about a week; `seo login` renews it.
-- Never print a key. Mask `AIza…` and `AQ.…` values in anything you read back. Store new keys through a hidden prompt, never on the command line.
+- Never print a key. Mask `AIza…` and `AQ.…` values in anything you read back. Store new keys through a hidden prompt, never on the command line. The skill's hooks (`scripts/guard.mjs`) hold a reply that prints one, and block `seo audit` with a localhost `--url`.
 - Browser work happens in a browser window you open yourself and target by id, never the owner's active tab.
 - Forensics shows what a winner ships, not why it wins. Copy a tactic as a registered experiment, never as a fact.
 - Rankings and AI citations move over weeks; the experiment ledger decides what worked, so register every change.

@@ -6,23 +6,25 @@
 // the owner's Chrome). It records whether it finished, clicks, fields typed,
 // seconds, dead ends, and every console and network error, on desktop and a phone.
 //
-// Usage: node stranger.mjs <id> [--devices=desktop,phone] [--runs=1] [--only=a,b]
+// Usage: node stranger.mjs <id> [--devices=desktop,phone] [--runs=1] [--only=a,b] [--origin=http://localhost:3000]
 //                          [--judge=on|off] [--model=sonnet] [--parallel=2]
-import { readFileSync, writeFileSync, mkdtempSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, mkdtempSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, execFileSync } from "node:child_process";
-import { args, stop, readLedger, originOf, writeRun, get, marker, runId, PRESENCE, today, readJSON } from "../../../lib/ops.mjs";
+import { args, stop, readLedger, originOf, writeRun, get, runId, PRESENCE, today, readJSON, MARK } from "../../../lib/ops.mjs";
 import { playwrightMcpServer, writeInitScript, DEVICES } from "../../../lib/browser.mjs";
 
 const { id, flag, list } = args();
-if (!id) stop("usage: stranger.mjs <id> [--devices=desktop,phone] [--runs=N] [--only=a,b] [--judge=on|off] [--model=sonnet]");
+if (!id) stop("usage: stranger.mjs <id> [--devices=desktop,phone] [--runs=N] [--only=a,b] [--origin=URL] [--judge=on|off] [--model=sonnet]");
 const L = readLedger(id);
 const C = L.conversion ?? {};
 const tasksPath = join(PRESENCE, id, C.jobs_file ?? "stranger-tasks.json");
 if (!existsSync(tasksPath)) stop(`not configured: no task file at ${tasksPath}; write one first (see the cro skill)`, 0);
 const T = readJSON(tasksPath);
-const origin = originOf(L);
+// --origin runs the same jobs against a preview or a local production build: the "after" run before a merge.
+const originFlag = String(flag("origin", "") || "");
+const origin = originFlag ? new URL(originFlag).origin : originOf(L);
 
 const devices = String(flag("devices", "desktop,phone")).split(",").map((s) => s.trim()).filter((d) => DEVICES[d]);
 const runs = Number(flag("runs", "1"));
@@ -34,6 +36,24 @@ const tasks = (T.tasks ?? []).filter((t) => !only || only.has(t.id));
 const TIMEOUT = 600_000;
 // The product's own error page, so a crash behind a click counts as one.
 const CRASH = new RegExp(C.crash_pattern ?? "error boundary|Application error|Something went wrong|Unhandled Runtime Error|Minified React error", "i");
+
+// A call or email link is the conversion on a services site: stop there, mark the goal,
+// and show the placeholder page, the same way a counted outbound link stops.
+const CONTACT_STOP = `
+(() => {
+  if (location.protocol === "about:") return;
+  document.addEventListener("click", (e) => {
+    const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    let url; try { url = new URL(a.getAttribute("href"), location.href); } catch { return; }
+    if (url.protocol !== "tel:" && url.protocol !== "mailto:") return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const dest = url.protocol + url.pathname;
+    console.warn("[ops-goal] contact " + dest);
+    location.href = "about:blank#ops-reached=" + encodeURIComponent(dest);
+  }, true);
+})();
+`;
 
 // Preflight: no agent runs against a site that doesn't answer, or without the agent CLI.
 try { execFileSync("claude", ["--version"], { stdio: "ignore", timeout: 20000 }); } catch { stop("not configured: the claude CLI isn't installed or signed in; the stranger run uses it", 0); }
@@ -76,6 +96,7 @@ async function runOne(task, device) {
   const out = mkdtempSync(join(tmpdir(), "cro-out-"));
   const cfgDir = mkdtempSync(join(tmpdir(), "cro-cfg-"));
   const initFile = writeInitScript(cfgDir, { outbound: C.outbound_path ?? null });
+  appendFileSync(initFile, CONTACT_STOP);
   const cfg = join(cfgDir, "mcp.json");
   writeFileSync(cfg, JSON.stringify({ mcpServers: { browser: playwrightMcpServer({ device, initFile, outDir: out }) } }));
   const entry = new URL(task.entry, origin).toString();
@@ -188,9 +209,11 @@ function grade(task, res) {
   return { checks_pass: fails.length === 0, fails };
 }
 
-// Marker requests let the funnel drop this run's traffic, since request logs may not carry a real user agent.
 const RUN_ID = runId("cro");
-await marker(origin, RUN_ID, "start");
+// Marker requests let counts drop this run's traffic. The user agent carries the marker too,
+// because some request records (Vercel's) drop the query string.
+const uaMarker = (phase) => fetch(`${origin}/robots.txt?${MARK}=${RUN_ID}-${phase}`, { headers: { "user-agent": `${MARK}/${RUN_ID}-${phase}` }, signal: AbortSignal.timeout(15000) }).catch(() => {});
+await uaMarker("start");
 const jobs = [];
 for (const task of tasks) for (const device of devices) for (let i = 0; i < runs; i++) jobs.push({ task, device, i });
 const results = [];
@@ -207,7 +230,7 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: Math.min(parallel, jobs.length) }, worker));
-await marker(origin, RUN_ID, "end");
+await uaMarker("end");
 
 const median = (a) => { const s = a.filter((n) => n != null).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 const summarize = (rows) => ({

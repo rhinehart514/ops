@@ -1,11 +1,13 @@
 // Helpers only the use skill needs, on top of the family's lib/ops.mjs: the use block,
-// reading the product repo, parsing the design verdicts log, running a CLI, and
-// finding which taste is in effect (yours in $OPS_HOME/taste/, else this skill's default).
-import { readFileSync, existsSync } from "node:fs";
+// reading the product repo, parsing the design verdicts log, running a CLI, finding which
+// taste is in effect (yours in $OPS_HOME/taste/, else this skill's default), and the 2x
+// close-ups the material step shoots.
+import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
 import { OPS_HOME, readLedger, project, home } from "../../../lib/ops.mjs";
+import { DEVICES } from "../../../lib/browser.mjs";
 
 export const SKILL_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const TASTE_DIR = process.env.OPS_TASTE ? home(process.env.OPS_TASTE) : join(OPS_HOME, "taste");
@@ -33,16 +35,19 @@ export function repoRead(repo, path) {
   return existsSync(p) ? readFileSync(p, "utf8") : null;
 }
 
-// Verdict log entries: "## <date> · <screen> · <accept|reject|mixed|direction>", then a "> quote" line.
+// Verdict log entries: "## <date> · <screen> · <accept|reject|mixed|direction>[ · sketch|material]",
+// then a "> quote" line. No stage means sketch: a reaction to a direction, not a built screen.
 export function verdicts(text) {
   if (!text) return [];
   return text.split(/\n(?=## )/).filter((s) => s.startsWith("## ")).map((s) => {
     const head = s.split("\n")[0].slice(3).trim();
     const parts = head.split(" · ");
-    const label = (parts.at(-1) ?? "").toLowerCase();
+    const low = parts.slice(1).map((p) => p.trim().toLowerCase());
+    const label = low.find((p) => /^(accept|reject|mixed|direction)/.test(p)) ?? (low.at(-1) ?? "");
     const kind = /^accept/.test(label) ? "accept" : /^reject/.test(label) ? "reject" : /^mixed/.test(label) ? "mixed" : "direction";
+    const stage = low.includes("material") ? "material" : "sketch";
     const quote = (s.match(/^> (.*)$/m) ?? [])[1] ?? null;
-    return { heading: head, date: parts[0], kind, label, quote };
+    return { heading: head, date: parts[0], kind, stage, label, quote };
   });
 }
 
@@ -79,4 +84,36 @@ export function predictionLog(productId) {
     return { date: f[0], product: f[1], id: f[2], predicted: kv.predicted ?? null, conf: kv.conf ?? null, outcome: kv.outcome ?? null };
   });
   return { path: p, exists: true, lines: lines.filter((x) => !productId || x.product === productId) };
+}
+
+// ---------- close-ups for the material step (system Chrome only) ----------
+// Hide what isn't the product before any shot: cookie and consent banners (never clicked, since
+// accepting would set a cookie on a real product) and dev-only overlays a reader counts as tells.
+export const PREPARE = `() => {
+  for (const el of document.querySelectorAll("body *")) {
+    const cs = getComputedStyle(el), t = el.innerText || "";
+    if ((cs.position === "fixed" || cs.position === "sticky") && /cookie|consent|privacy choices/i.test(t) && t.length < 600) el.style.setProperty("display", "none", "important");
+  }
+  const st = document.createElement("style");
+  st.textContent = "nextjs-portal,vite-error-overlay,vercel-live-feedback,#__vercel_toolbar{display:none!important}";
+  document.head.appendChild(st);
+  return true;
+}`;
+
+// Render at `scale` device pixels per CSS pixel so a crop holds up at 2x. Chrome engine only.
+export async function hiDpi(b, device, scale = 2) {
+  if (b.engine !== "chrome") return false;
+  const d = DEVICES[device];
+  await b.send("Emulation.setDeviceMetricsOverride", { width: d.width, height: d.height, deviceScaleFactor: Math.max(scale, d.scale), mobile: d.mobile });
+  return true;
+}
+
+// A PNG of one region, in document CSS pixels. Chrome engine only; returns false elsewhere.
+export async function shootClip(b, file, clip) {
+  if (b.engine !== "chrome") return false;
+  const r = await b.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 }, captureBeyondViewport: false });
+  if (!r.result?.data) return false;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, Buffer.from(r.result.data, "base64"));
+  return true;
 }

@@ -352,6 +352,92 @@ async function openData(cfg) {
   return { ...st, status: "ok" };
 }
 
+// Public records about places (buildings, lots, sites), rolled up to the organization that
+// runs them through a registration dataset: the account is the managing company, never a
+// person. Optionally a `recheck` filter on the same records (a certified fix found false on
+// re-inspection) and a second agency's `corroborate` dataset on the same places add their
+// own signals, so one company can stack two independent sources. Corporation names only:
+// an owner name that doesn't match `org_pattern` is skipped.
+//   url, where (with {since}), date_field, place_field, join_field, area_field, type, source,
+//   kind, key_prefix, min_places, days, limit, quote ("{n} records at {places} places")
+//   owners: { url, key_field, name_field, where (extra filter), org_pattern, batch }
+//   recheck: { where (with {since}), date_field, days, type, source }
+//   corroborate: { url, place_field, date_field, where (with {since}), type, source }
+const ORG = /\b(LLC|L\.?L\.?C|INC|CORP|CORPORATION|CO|COMPANY|MANAGEMENT|MGMT|REALTY|PROPERTIES|PROPERTY|ASSOC|ASSOCIATES|GROUP|SERVICES|HOUSING|LP|L\.P|ESTATE|PARTNERS|TRUST|HOLDINGS|DEVELOPMENT|ENTERPRISES|LTD|GMBH)\b/;
+async function openDataOwner(cfg) {
+  const o = cfg.owners ?? {};
+  for (const k of ["url", "date_field", "place_field", "join_field", "type"]) if (!cfg[k]) return { status: "not configured", checked: [], note: `open-data-owner needs url, date_field, place_field, join_field, type and owners (missing ${k})` };
+  if (!o.url || !o.key_field || !o.name_field) return { status: "not configured", checked: [], note: "open-data-owner needs owners.url, owners.key_field and owners.name_field" };
+  const st = { checked: [cfg.url, o.url], counts: {} };
+  const since = day(now - (cfg.days ?? 30) * DAY);
+  const soda = async (url, params) => {
+    const u = `${url}?${new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined)))}`;
+    let r = await getJSON(u, { timeout: 45000 }); if (!Array.isArray(r.json) && r.status) r = await getJSON(u, { timeout: 45000 });
+    return Array.isArray(r.json) ? r.json : null;
+  };
+  const sel = [cfg.join_field, cfg.place_field, cfg.date_field, cfg.area_field].filter(Boolean).join(",");
+  const rows = await soda(cfg.url, { $select: sel, $where: fill(cfg.where ?? `${cfg.date_field} > '{since}'`, { since }), $limit: String(cfg.limit ?? 20000) });
+  if (!rows) return { ...st, status: "failed", note: "records query failed (network error or the endpoint refused it)" };
+  let rech = [];
+  if (cfg.recheck?.where) {
+    const df = cfg.recheck.date_field ?? cfg.date_field;
+    rech = await soda(cfg.url, { $select: [cfg.join_field, cfg.place_field, df].join(","), $where: fill(cfg.recheck.where, { since: day(now - (cfg.recheck.days ?? 90) * DAY) }), $limit: "20000" }) ?? [];
+    rech = rech.map((r) => ({ ...r, _d: String(r[df]).slice(0, 10) }));
+  }
+  const corro = new Map();
+  if (cfg.corroborate?.url) {
+    const c = cfg.corroborate; st.checked.push(c.url);
+    const cr = await soda(c.url, { $select: `${c.place_field},${c.date_field}`, $where: fill(c.where ?? `${c.date_field} > '{since}'`, { since }), $limit: "50000" });
+    if (!cr) return { ...st, status: "failed", note: "corroborate query failed" };
+    for (const r of cr) { const p = String(r[c.place_field]), d = String(r[c.date_field]).slice(0, 10); if ((corro.get(p) ?? "") < d) corro.set(p, d); }
+  }
+  const ids = [...new Set([...rows, ...rech].map((r) => r[cfg.join_field]))].filter((x) => x && x !== "0");
+  const ownerOf = {}, pat = o.org_pattern ? new RegExp(o.org_pattern, "i") : ORG;
+  for (let i = 0; i < ids.length; i += o.batch ?? 150) {
+    const inList = ids.slice(i, i + (o.batch ?? 150)).map((x) => `'${String(x).replace(/'/g, "''")}'`).join(",");
+    const got = await soda(o.url, { $select: `${o.key_field},${o.name_field}`, $where: [`${o.key_field} in (${inList})`, `${o.name_field} IS NOT NULL`, o.where].filter(Boolean).join(" AND "), $limit: "50000" });
+    for (const c of got ?? []) { const n = String(c[o.name_field]).trim().toUpperCase().replace(/[.,]/g, "").replace(/\s+/g, " "); if (pat.test(n)) (ownerOf[c[o.key_field]] ??= new Set()).add(n); }
+  }
+  const co = new Map();
+  const org = (n) => co.get(n) ?? (co.set(n, { n, recs: new Map(), corro: new Map(), rech: new Map(), areas: new Set() }), co.get(n));
+  for (const r of rows) for (const n of ownerOf[r[cfg.join_field]] ?? []) {
+    const x = org(n), p = String(r[cfg.place_field]), d = String(r[cfg.date_field]).slice(0, 10);
+    x.recs.set(p, (x.recs.get(p) ?? 0) + 1); if (cfg.area_field && r[cfg.area_field]) x.areas.add(r[cfg.area_field]);
+    if (corro.has(p)) x.corro.set(p, corro.get(p));
+    if ((x.latest ?? "") < d) x.latest = d;
+  }
+  for (const r of rech) for (const n of ownerOf[r[cfg.join_field]] ?? []) { const x = org(n), p = String(r[cfg.place_field]); if ((x.rech.get(p) ?? "") < r._d) x.rech.set(p, r._d); }
+  const min = cfg.min_places ?? 2;
+  let emitted = 0;
+  for (const x of co.values()) {
+    if (x.recs.size < min && !x.rech.size && !x.corro.size) continue;
+    const key = `${cfg.key_prefix ?? "owner"}:${x.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const markets = cfg.area_field ? [...x.areas].map((a) => `${cfg.market_prefix ?? "area"}:${a}`) : [];
+    const acct = { key, name: x.n };
+    const ownerUrl = `${o.url}?${o.name_field}=${encodeURIComponent(x.n)}`;
+    seed({ key, name: x.n, domain: null, kind: cfg.kind ?? "organization", from: "open-data-owner", url: ownerUrl, markets });
+    if (x.recs.size) {
+      const n = [...x.recs.values()].reduce((a, b) => a + b, 0);
+      ev({ scout: "open-data-owner", type: cfg.type, scope: "account", source: cfg.source ?? "open-data", account: acct, url: ownerUrl,
+        quote: fill(cfg.quote ?? "{n} records at {places} places it runs since {since}, latest {latest}", { n, places: x.recs.size, since, latest: x.latest }), seen: x.latest,
+        detail: { repeats: n, places: [...x.recs.keys()], areas: [...x.areas] } });
+      emitted++;
+    }
+    if (x.rech.size) {
+      const d = [...x.rech.values()].sort().at(-1);
+      ev({ scout: "open-data-owner", type: cfg.recheck.type ?? `${cfg.type}-recheck-failed`, scope: "account", source: cfg.recheck.source ?? `${cfg.source ?? "open-data"}-recheck`, account: acct, url: ownerUrl,
+        quote: `re-inspection found the fix didn't hold at ${x.rech.size} of its places, latest ${d}`, seen: d, detail: { places: [...x.rech.keys()] } });
+    }
+    if (x.corro.size) {
+      const d = [...x.corro.values()].sort().at(-1);
+      ev({ scout: "open-data-owner", type: cfg.corroborate.type ?? "corroborated", scope: "account", source: cfg.corroborate.source ?? "open-data-2", account: acct, url: cfg.corroborate.url,
+        quote: `a second record source flagged ${x.corro.size} of the same places, latest ${d}`, seen: d, detail: { places: [...x.corro.keys()] } });
+    }
+  }
+  st.counts = { rows: rows.length, rechecks: rech.length, corroborating_places: corro.size, owners: co.size, emitted };
+  return { ...st, status: "ok" };
+}
+
 // A market signal from the same kind of endpoint: records per group (an area, a ZIP)
 // in the last `days`, against the same days in each of the two years before and against
 // the whole set over the same dates, so a quiet year or a set-wide swing doesn't read as
@@ -462,12 +548,12 @@ async function hnRivals(cfg) {
   return { ...st, status: "ok" };
 }
 
-const SCOUTS = { "page-seed": pageSeed, "directory-seed": directorySeed, "hn-hiring": hnHiring, "open-data": openData, directory,
+const SCOUTS = { "page-seed": pageSeed, "directory-seed": directorySeed, "hn-hiring": hnHiring, "open-data": openData, "open-data-owner": openDataOwner, directory,
   careers, portfolio, "site-health": siteHealth, stack, "open-data-market": openDataMarket, "page-metric": pageMetric, "hn-rivals": hnRivals,
   "warm-seo": warmSeo, "warm-aao": warmAao, "warm-cro-plg": warmCroPlg };
 // Seeds first, then account signals that need seeds, then market signals, then warm matching
 // (warm-seo matches names, so it runs after the seeds exist).
-const ORDER = ["page-seed", "directory-seed", "hn-hiring", "open-data", "directory", "careers", "portfolio", "site-health", "stack", "open-data-market", "page-metric", "hn-rivals", "warm-aao", "warm-cro-plg", "warm-seo"];
+const ORDER = ["page-seed", "directory-seed", "hn-hiring", "open-data", "open-data-owner", "directory", "careers", "portfolio", "site-health", "stack", "open-data-market", "page-metric", "hn-rivals", "warm-aao", "warm-cro-plg", "warm-seo"];
 // Warm scouts always run: they cost nothing and the family reads them every time.
 const enabled = ORDER.filter((n) => (CFG[n]?.enabled ?? n.startsWith("warm-")) && (!only || only.has(n)));
 for (const n of enabled) {
