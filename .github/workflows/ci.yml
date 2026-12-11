@@ -13,5 +13,7 @@ jobs:
           node-version: 22
       - name: Scripts parse
         run: find skills lib -name '*.mjs' -print0 | xargs -0 -n1 node --check
+      - name: Every skill registered everywhere
+        run: node lib/family.mjs check
       - name: Plugin and marketplace validate
         run: npx -y @anthropic-ai/claude-code plugin validate .

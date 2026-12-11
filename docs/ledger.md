@@ -8,13 +8,13 @@ $OPS_HOME/
   facts/<id>.json               confirmed facts every page and listing copies from
   presence/<id>.json            the ledger
   presence/<id>/                run files: panel, footprint, surface, suite, forensics, stranger, funnel,
-                                plg-*, ret-*, mon-*, out-*, use-*, kits, agent-tasks.json, stranger-tasks.json
+                                plg-*, ret-*, mon-*, out-*, use-*, prd-*, kits, agent-tasks.json, stranger-tasks.json
   presence/<id>/config/         per-product config the owner writes and the scripts only read
   experiments/<id>.json         seo experiments (written by the seo CLI)
   known-false-positives.json    findings checked and rejected, with reason and date
   PLAYBOOK.md                   keepers and losers by site type
   reports/<date>/INBOX.md       the one inbox (WEEK.md, week.json, GEO.md, AAO.md, CRO.md, PLG.md,
-                                RET.md, MON.md, OUT.md, USE.md alongside when a skill runs on its own)
+                                RET.md, MON.md, OUT.md, USE.md, PRD.md alongside when a skill runs on its own)
   taste/                        optional, private: your own taste model for use (taste.md, voice.md,
                                 references.md, predictions.log); without it use's default applies
   .env                          optional keys, e.g. GOOGLE_GENERATIVE_AI_API_KEY (never commit it)
@@ -67,6 +67,7 @@ $OPS_HOME/
 | Block | Owner skill | What it tracks |
 |---|---|---|
 | `type`, `brand`, `domain`, `category`, `competitors`, `prompts`, `slugs` | shared, created by whichever skill runs first | who the product is and what buyers ask |
+| `prd` | `prd` | the ICP, the map of flows and objects, every move shown to the owner with their call, its handoff and the building skill's verdict |
 | `site` | `seo` | on-site checklist items (`ssr`, `robots-named`, `agent-markdown`, ...) |
 | `items` | `geo` | off-site checklist items (`wikidata`, `review-sites`, `claude-directory`, ...) |
 | `agent` | `aao` | endpoints, usage command, suite scores, checklist items, experiments |
@@ -136,6 +137,7 @@ Every skill ranks openings by reach divided by effort, keeps the top 5 per produ
 - `cro`, `plg`, `ret`, `mon`: people or agents the opening reaches (from counts or demand) ÷ hours to build.
 - `use`: people affected (entry traffic, how often the screen is used) × how much it would move the owner's reaction or the cold read ÷ hours.
 - `out`: accounts with two or more signals ÷ hours of finished work per account.
+- `prd`: people reached by the move (from counts or demand) ÷ hours to build, with moves that delete a step or field ranked ahead at equal score.
 
 ## sources
 
@@ -269,6 +271,23 @@ Each block's full field list is in its skill's `SKILL.md` under "Ledger block". 
 ```
 
 `repo.path` falls back to the project's `path` in `projects.json`. The verdict log lives in the product's repo, one entry per reaction, headed `## <date> · <screen> · accept | reject | mixed | direction` with the owner's words on a `>` line. `use` reads it and never writes a verdict the owner didn't give. Your own taste model, if you keep one, is in `$OPS_HOME/taste/` and replaces the skill's default file by file.
+
+`prd`:
+
+```json
+"prd": {
+  "mode": "readiness",
+  "icp": { "who": "an owner of one to five bookstores", "job": "approve this week's reorder", "source": "the live homepage", "date": "2026-12-08" },
+  "map": { "date": "2026-12-08", "file": "prd-map-2026-12-08.md", "flows": [ { "id": "reorder", "steps": 6, "objects": ["store", "title", "reorder-list"] } ], "objects": ["store", "title", "reorder-list", "supplier"] },
+  "items": { "icp": { "status": "done", "date": "2026-12-08", "url": "https://shelfwise.example/", "note": "" } },
+  "calls": [ { "id": "prd-001", "date": "2026-12-08", "area": "reorder", "track": "cut", "move": "fill supplier from the ISBN instead of asking",
+               "evidence": "prd-map-2026-12-08.md, step 3", "deletes": "the supplier field", "call": "accept", "why": "nobody knows their distributor code",
+               "handoff": { "skill": "use", "opportunity": "prd-001", "done_when": "reorder flow is 5 steps and cro's strangers finish it" }, "outcome": null } ],
+  "hunt": { "date": "2026-12-08", "sources_checked": ["opportunities", "live walk", "an open ISBN metadata API"], "dropped": [] }
+}
+```
+
+`calls` is the decision log: newer calls in the same area supersede older ones, and a rejected move isn't pitched again unless what's behind it changed. `outcome` is copied from the building skill's verdict, never typed.
 
 ## presence/<id>/config/
 

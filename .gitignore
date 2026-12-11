@@ -21,4 +21,5 @@ examples/presence/*/out-*/
 examples/presence/*/kits/
 examples/presence/*/use-*.json
 examples/presence/*/use-shots-*/
+examples/presence/*/prd-*
 examples/reports/
