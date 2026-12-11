@@ -4,10 +4,11 @@ What every skill in this family does, so a new one is a page of judgment on top 
 
 ## The family
 
-Each skill owns one stage of how a product reaches people and keeps them. Together they cover the path end to end.
+Each skill owns one stage, from what the product should be to how it reaches people and keeps them. Together they cover the path end to end.
 
 | Stage | Skill | Ledger block | Outside scoreboard |
 |---|---|---|---|
+| Worth building | `prd` | `prd` | The owner's accept, reject and defer calls on each move, then the building skill's own KEEP or KILL verdict on it, and net surface (routes, core-flow steps, fields) counted from the repo and a live walk |
 | Found by search | `seo` | `site` | Search Console, live-page checks, experiments against unchanged pages |
 | Named by AI | `geo` | `items` | Answer panel (who gets named, which pages get cited), footprint checks |
 | Used by agents | `aao` | `agent` | Real agents running real tasks on the live server, server usage logs |
@@ -18,7 +19,7 @@ Each skill owns one stage of how a product reaches people and keeps them. Togeth
 | Kept coming back | `ret` | `ret` | Re-entry links in a cold browser, return loops proven fired from their logs, returning users and agents counted from the product's own database and logs |
 | Worth using | `use` | `use` | The owner's accept and reject reactions in the repo's design verdicts log, cold reads by a reader with no context, prediction hit rate, `cro`'s finish rate, clicks and seconds on changed screens |
 
-Boundaries: on-site pages and indexing are `seo`. Third-party mentions and directories are `geo`. Anything an agent calls is `aao`. What happens after someone arrives is `cro`. Anything one user makes for another person is `plg`. Anything the owner sends to someone who didn't ask is `out`. What gets charged, who pays and when the paywall appears is `mon`, and it never prices anything the product promised free. Existing users and their agents coming back to do the core job again is `ret`: `cro` ends at the first win, `plg` pulls in new people, and "what changed since" tools stay `aao`'s. `cro` asks whether a stranger can finish the job; `use` owns how the screens and the design system are built and how they feel, and `cro` hands `use` the stalls a UI causes. When an opening belongs to another skill, write it to `opportunities` tagged with that skill. Don't build it.
+Boundaries: what should exist (cut, merge, wedge, new capability) is `prd`, which never edits product code and hands accepted moves to the skill that builds them. On-site pages and indexing are `seo`. Third-party mentions and directories are `geo`. Anything an agent calls is `aao`. What happens after someone arrives is `cro`. Anything one user makes for another person is `plg`. Anything the owner sends to someone who didn't ask is `out`. What gets charged, who pays and when the paywall appears is `mon`, and it never prices anything the product promised free. Existing users and their agents coming back to do the core job again is `ret`: `cro` ends at the first win, `plg` pulls in new people, and "what changed since" tools stay `aao`'s. `cro` asks whether a stranger can finish the job; `use` owns how the screens and the design system are built and how they feel, and `cro` hands `use` the stalls a UI causes. When an opening belongs to another skill, write it to `opportunities` tagged with that skill. Don't build it.
 
 ## Earning a place
 
@@ -36,7 +37,7 @@ A new skill joins only if all of these hold:
 
 Fixing breakage keeps a product where it is. The hunt is what moves it, so it runs every time, and once the checklist is done it is the whole run.
 
-- Each skill names its sources: the places where demand shows up before anyone files a ticket. `seo` reads search queries with no page, `geo` reads what engines cite instead of us, `aao` reads what agents ask that our tools can't answer, `cro` reads entry pages where visitors stall, `plg` reads what peers make shareable, `ret` reads what retained users do and what the product computes but tells nobody, `mon` reads where value and cost concentrate across the other blocks, and `out` reads stacked signals on accounts. Look for what people want that the product doesn't do yet, not only for defects.
+- Each skill names its sources: the places where demand shows up before anyone files a ticket. `seo` reads search queries with no page, `geo` reads what engines cite instead of us, `aao` reads what agents ask that our tools can't answer, `cro` reads entry pages where visitors stall, `plg` reads what peers make shareable, `ret` reads what retained users do and what the product computes but tells nobody, `mon` reads where value and cost concentrate across the other blocks, `out` reads stacked signals on accounts, and `prd` reads the gaps between the other blocks, the manual effort in a live walk and new capabilities (APIs, datasets, MCP servers, model releases). Look for what people want that the product doesn't do yet, not only for defects.
 - Read the other skills' blocks first. The best openings usually sit between two skills: a query `seo` found, a prompt `geo` lost, a call `aao` saw come back empty.
 - Look at rivals on a schedule (monthly by default): what they ship, how their first minute works, which tactics we lack.
 - Every opening carries a receipt and is ranked by reach divided by effort. Keep the top 5 `open`, mark the rest `dropped` with a reason, and never re-propose a dropped one.
@@ -96,6 +97,7 @@ One file per run day, `$OPS_HOME/reports/<date>/INBOX.md`, with one section per 
 
 ## Safety
 
+- Create a skill with `node lib/family.mjs new`, which refuses an existing path, and land it only when `node lib/family.mjs check` passes.
 - Before creating a skill, check that nothing already lives at its path. Never overwrite an existing skill, even one that looks unused.
 - Read a file before publishing or sending it anywhere.
 - Never print a key. Mask anything key-shaped in output.

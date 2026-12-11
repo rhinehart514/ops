@@ -1,6 +1,6 @@
 # ops
 
-Ten Claude Code skills that grow a product. Each one keeps score with outside data (Search Console, real AI answers, real agents, a cold browser), never its own opinion.
+Claude Code skills that shape and grow a product. Each one keeps score with outside data (Search Console, real AI answers, real agents, a cold browser), never its own opinion.
 
 Not sure where to start? Say "ask jacob". He's four coffees deep and texts back the skills that fit, best first.
 
@@ -34,9 +34,10 @@ Then ask: "ask jacob", "seo week", "why doesn't ChatGPT mention us", "can agents
 | `ret` | returned to | re-entry links opened cold, returning users and agents from your logs |
 | `mon` | paid for | Stripe or billing totals, unit cost per workflow, pricing pages read cold |
 | `out` | reached on purpose | replies credited to the signals that triggered them. Drafts only, never sends |
+| `prd` | worth building | your accept and reject calls, then whether the skill that built each move kept it |
 | `use` | worth using | your reactions, cold reads by a reader with no context, `cro`'s finish rate |
 
-All ten share one ledger per product, so each run knows what the others did. Every change is an experiment with a before and after, and what hurt gets reverted. You get one inbox with only the decisions that need you. The rules every skill follows are in [STANDARD.md](STANDARD.md).
+They share one ledger per product, so each run knows what the others did. Every change is an experiment with a before and after, and what hurt gets reverted. You get one inbox with only the decisions that need you. The rules every skill follows are in [STANDARD.md](STANDARD.md).
 
 ## Requirements
 
@@ -46,6 +47,7 @@ Claude Code and Node 20+. Nothing to install. Some skills need more:
 - `geo`: `GOOGLE_GENERATIVE_AI_API_KEY`, a Gemini key with Search grounding (needs billing).
 - `aao`, `cro`: the `claude` CLI signed in. `aao` can also run `codex`.
 - `plg`, `ret`, `mon`, `out`, `use`: Node 22+ and Google Chrome. `use` also needs your repo on disk.
+- `prd`: your repo on disk and a browser to walk the live product.
 
 Keys go in your environment or `~/.ops/.env`. A source that isn't set up reads "not measured", never an estimate.
 
@@ -66,5 +68,13 @@ for s in ops/skills/*/; do ln -s "$PWD/$s" ~/.claude/skills/"$(basename "$s")"; 
 ```
 
 Linked skills run as `/seo`, not `/ops:seo`. `examples/` holds a fictional product, Shelfwise, to point `OPS_HOME` at.
+
+### Adding a skill
+
+```bash
+node lib/family.mjs new <name> "<the stage it owns>"
+```
+
+That writes `skills/<name>/SKILL.md` from the family template and adds TODO rows to this README, [STANDARD.md](STANDARD.md), [docs/ledger.md](docs/ledger.md) and `ask-jacob`. Fill every TODO, then `node lib/family.mjs check` passes. CI runs the same check, so a half-registered skill can't merge. What a skill needs to earn its place is in [STANDARD.md](STANDARD.md#earning-a-place).
 
 MIT. See [LICENSE](LICENSE).
