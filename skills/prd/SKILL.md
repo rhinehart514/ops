@@ -90,7 +90,38 @@ For one surface, route or object (`prd builders`, `prd events`).
 
 The owner should be able to scan and decide in seconds.
 
-- Section by track or by area. Tables over long bullet lists, with the columns that section needs (`Move | Area | What changes | Deletes | Evidence | Handoff`, or `Bet | Gate passed | Risk | Cheapest proof | Handoff`). No empty columns.
+- The full run, with every receipt (`file:line`, routes, scripts, shots, counts), goes in `prd-run-<date>.md` and the ledger. The chat reply is the board, not the receipts.
+
+### Chat reply rules
+
+- **No prose paragraphs. No flat numbered lists. No file paths or code jargon in chat.** Keep technical receipts (`file:line`, routes, scripts) in `prd-run-<date>.md` and the ledger.
+- **Lead with 1 sentence:** the core finding and the net surface change.
+- **Organize into sectioned tables by track** (`### Cut & Merge`, `### Deepen`, `### Wedge`, `### New (gated)`), with the columns that section needs (`Move | Area | What changes | Deletes | Handoff`, or `Bet | Entry | Instant result | Gate / proof | Handoff`). Skip an empty track. Keep every cell under 12 words so the owner can scan the whole run in 15 seconds.
+- **Close with 3 short lines max:** Owner calls, Not verified, and links to `prd-shape-<date>.html` + `PRD.md`.
+
+Shape of a reply, for the example product:
+
+```markdown
+The demo answers in seconds; a real store owner takes 14 steps to a first reorder. Accepting all 3 moves cuts that to 8.
+
+### Cut & Merge
+| Move | Area | What changes | Deletes | Handoff |
+|---|---|---|---|---|
+| Merge | Account entry | First reorder creates the account | Sign-up page, empty dashboard | use |
+
+### Deepen
+| Move | Area | What changes | Deletes | Handoff |
+|---|---|---|---|---|
+| Deepen | Setup | Supplier filled from the ISBN | Supplier field | use |
+| Deepen | Monday | Low-stock list waits, ready to approve | Weekly manual count | ret |
+
+Owner calls: the October board says chains, the live copy says single stores. Run followed single stores.
+Not verified: signed-in dashboard (no test login), Stripe counts.
+Files: prd-shape-2026-12-08.html · PRD.md
+```
+
+### The shape page
+
 - Every run that compares structural options, maps flows or deep-dives an area also writes `prd-shape-<date>.html`: one standalone page, no build step, opened and checked in a browser before it's shown. Current against proposed flows side by side, a capability ladder, or a stripped-down screen showing where the new capability sits and what it removes. Cuts are drawn as removed, not described.
 - Its look is editorial: warm paper (`#FAF9F6`, `#F5F4F0`), charcoal ink (`#191918`), muted text (`#6B6A66`), 1px hairlines (`#E5E3DC`), one restrained accent from the product, generous whitespace, tabular numbers. No neon gradients, dark-mode glow or bento grids.
 - How the real screens should look is `use`'s call. The shape page shows structure; it never stands in for a design direction.
