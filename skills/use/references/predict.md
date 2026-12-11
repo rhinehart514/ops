@@ -49,6 +49,13 @@ Confidence: high means three or more precedents, the latest recent. Medium means
 
 A good move predicts `accept` and is a surprise. A safe move the owner would obviously accept teaches nothing.
 
+Keep the log honest, or the hit rate means nothing:
+
+- Take a side. At least one in four predictions should be something other than `accept`, and the stretch direction ([aim.md](aim.md)) usually is. `eval-use.mjs` flags a one-sided log.
+- One id per move, never reused. Check the log's last id before writing.
+- Resolve each move from the owner's words about that move. One quote that covers three moves resolves only the moves it names; the rest stay unresolved.
+- Predict the stage too. A sketch accept doesn't predict a material accept ([material.md](material.md)).
+
 What isn't a prediction: obeying `DESIGN.md` (that's the floor), or copying a reference's surface (taste #5).
 
 Don't use a prediction to argue. When the owner rejects one, their words are the new precedent.

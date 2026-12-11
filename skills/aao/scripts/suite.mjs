@@ -24,9 +24,15 @@ const T = JSON.parse(readFileSync(tasksPath, "utf8"));
 const ep = (L.agent?.endpoints ?? []).find((e) => e.name === (T.endpoint ?? "public")) ?? L.agent?.endpoints?.[0];
 // A server that needs an API key: an endpoint's `key_env` names the env var holding it. The key is added to the URL
 // the agents call and is never written to the run file.
-const epKey = ep?.key_env ? process.env[ep.key_env] : "";
-const callUrl = epKey ? `${ep.url}${ep.url.includes("?") ? "&" : "?"}key=${encodeURIComponent(epKey)}` : ep?.url;
+const urlOf = (e) => { const k = e?.key_env ? process.env[e.key_env] : ""; return k ? `${e.url}${e.url.includes("?") ? "&" : "?"}key=${encodeURIComponent(k)}` : e?.url; };
 if (!ep) { console.error("ledger has no agent.endpoints"); process.exit(1); }
+// A task may name another endpoint from the ledger ("endpoint": "jobs"); the default is the task file's.
+const callUrl = (task) => {
+  if (!task.endpoint) return urlOf(ep);
+  const named = (L.agent?.endpoints ?? []).find((e) => e.name === task.endpoint);
+  if (!named) { console.error(`task ${task.id} names endpoint ${task.endpoint}, which the ledger does not list`); process.exit(1); }
+  return urlOf(named);
+};
 
 const agents = flag("agents", "claude,codex").split(",").map((s) => s.trim()).filter(Boolean);
 const runs = Number(flag("runs", "1"));
@@ -66,7 +72,7 @@ const resultText = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.map(
 async function runClaude(task) {
   const cwd = mkdtempSync(join(tmpdir(), "aao-"));
   const cfg = join(cwd, "..", `aao-mcp-${process.pid}-${Math.random().toString(36).slice(2)}.json`);
-  writeFileSync(cfg, JSON.stringify({ mcpServers: { product: { type: "http", url: callUrl } } }));
+  writeFileSync(cfg, JSON.stringify({ mcpServers: { product: { type: "http", url: callUrl(task) } } }));
   const argv = ["-p", task.prompt, "--mcp-config", cfg, "--strict-mcp-config", "--tools", "", "--allowedTools", "mcp__product",
     "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", SYSTEM,
     "--output-format", "stream-json", "--verbose", ...(claudeModel ? ["--model", claudeModel] : [])];
@@ -100,7 +106,7 @@ async function runCodex(task) {
   symlinkSync(join(process.env.CODEX_HOME ?? join(homedir(), ".codex"), "auth.json"), join(home, "auth.json"));
   const disabled = ["apps", "plugins", "remote_plugin", "goals", "image_generation"].flatMap((f) => ["-c", `features.${f}=false`]);
   const argv = ["exec", "--json", "--ephemeral", "--skip-git-repo-check", "-s", "read-only",
-    "-c", `mcp_servers.product.url=${JSON.stringify(callUrl)}`, "-c", 'web_search="disabled"', "-c", 'approval_policy="never"',
+    "-c", `mcp_servers.product.url=${JSON.stringify(callUrl(task))}`, "-c", 'web_search="disabled"', "-c", 'approval_policy="never"',
     ...disabled, "-c", `developer_instructions=${JSON.stringify(SYSTEM)}`, task.prompt];
   const r = await run("codex", argv, cwd, "", { ...process.env, CODEX_HOME: home });
   rmSync(cwd, { recursive: true, force: true });
@@ -167,6 +173,7 @@ function grade(task, res) {
 }
 
 const jobs = [];
+for (const task of tasks) callUrl(task); // every named endpoint exists before any agent runs
 for (const task of tasks) for (const agent of agents) for (let i = 0; i < runs; i++) jobs.push({ task, agent, i });
 const results = [];
 let next = 0;

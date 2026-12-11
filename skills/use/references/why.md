@@ -2,6 +2,8 @@
 
 Read this once per session, before anything else. Each section is a way design work by agents goes wrong, and the part of `use` built to stop it. They come from the accept and reject history the default taste was distilled from, where most of what was shown got rejected and every accept pointed at something real the owner could look at.
 
+One correction up front: the craft skills (the `better-*` family, the design-engineering and motion skills) aren't what failed. What failed was letting them own direction and the score, so catalogs and checklists stood in for the person and the taste. As sources of exact values (radius math, type scale, contrast, focus, easing, durations) they're right, and `use` reads them file by file at the moment a part is built ([craft/lenses.md](craft/lenses.md)). Don't route direction or scoring to them. Do read them for correctness.
+
 ## 1. Building from rules and memory, not from the person in front of the screen
 
 A layout copied from one familiar shipped product can be structurally correct and still feel like everything else. A screen organized around the builder's nouns (graph words, version words, invented objects) fails people who don't think in them. And sometimes the thing shown isn't what that kind of page is in this product at all, so its look never even gets judged.
@@ -49,3 +51,12 @@ What `use` does: when a direction is rejected, find out whether the shape or the
 Splitting design across many skills (a router, a verdict keeper with no loop, tools that import someone else's taste wholesale) means nothing looks at a screen as a person using it for a job, and nothing is measured after shipping.
 
 What `use` does: one skill owns the whole loop, from situation to verdict, and loads only the reference the current step needs.
+
+## What got accepted, in one list
+
+- A real reference the owner could open: a live site, a crafted tool, a gallery of real apps.
+- One screen doing one job with very little on it, plus something real and alive (a real photograph treated well).
+- Widgets that carry the product's verbs, not cards of prose.
+- Organization a person gets at a glance: sections as regions, a canvas, a diagram.
+- Size, colour and position that each mean one thing on the page.
+- Cells read one by one and filled from data the product already has.

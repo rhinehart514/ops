@@ -2,12 +2,14 @@
 // Funnel: counts each step of a product's core jobs from the sources it really
 // has, for this window and the one before, and judges registered experiments.
 // Steps come from the ledger's `conversion.funnels`; each names a source configured
-// once in the ledger's `sources` (see lib/sources.mjs for every kind). Counts only:
+// once in the ledger's `sources` (see lib/sources.mjs for every kind, plus `vercel`
+// in ./vercel.mjs for Vercel CDN request records). Counts only:
 // no paths with user input, no IPs, no emails, no ids of people.
 //
 // Usage: node funnel.mjs <id> [--days=7] [--since=YYYY-MM-DD] [--only=funnel,funnel]
 import { args, stop, readLedger, writeRun, today, iso, DAY } from "../../../lib/ops.mjs";
 import { context, measure, kindOf, dedupeMissing } from "../../../lib/sources.mjs";
+import { countVercel } from "./vercel.mjs";
 
 const { id, flag, list } = args();
 if (!id) stop("usage: funnel.mjs <id> [--days=7] [--since=YYYY-MM-DD] [--only=a,b]");
@@ -45,7 +47,9 @@ async function runFunnel(f, w) {
     if (kindOf(ctx.S, s.source) === "missing") { steps.push({ id: s.id, label: s.label, source: "missing", count: null, why: s.why ?? "not tracked" }); continue; }
     // Our own runs are dropped by time window only on funnels marked exclude_self: on
     // crawler-heavy pages a window drops other people's traffic too. Marked URLs are always dropped.
-    const m = await measure(ctx, { ...s, id: s.id }, w, { excludeSelf: !!f.exclude_self });
+    const m = kindOf(ctx.S, s.source) === "vercel"
+      ? countVercel(ctx, s, w, { excludeSelf: !!f.exclude_self, alsoRead: [cur, prior].filter((o) => o.from !== w.from) })
+      : await measure(ctx, { ...s, id: s.id }, w, { excludeSelf: !!f.exclude_self });
     steps.push({ id: s.id, label: s.label, source: s.source, ...(m ?? { count: null }) });
   }
   return steps;
@@ -104,7 +108,7 @@ const fmt = (v) => (v == null ? "—" : String(v));
 console.log(`${id} funnel ${result.date}  current ${result.window.current[0].slice(0, 10)}..${result.window.current[1].slice(0, 10)}  vs prior ${result.window.prior[0].slice(0, 10)}..`);
 for (const [fid, f] of Object.entries(result.funnels)) {
   console.log(`\n  ${fid}: ${f.label ?? ""}`);
-  for (const s of f.steps) console.log(`    ${String(s.id ?? "?").padEnd(22)} ${fmt(s.count).padStart(7)}  (prior ${fmt(s.prior)})${s.users != null ? `  ${s.users} users` : ""}${s.errors ? `  ${s.errors} error responses` : ""}${s.self_excluded ? `  (${s.self_excluded} of ours dropped)` : ""}${s.truncated ? "  TRUNCATED" : ""}  [${s.source}${s.why ? `: ${s.why}` : ""}${s.status ? `: ${s.status}` : ""}]`);
+  for (const s of f.steps) console.log(`    ${String(s.id ?? "?").padEnd(22)} ${fmt(s.count).padStart(7)}  (prior ${fmt(s.prior)})${s.users != null ? `  ${s.users} users` : ""}${s.errors ? `  ${s.errors} error responses` : ""}${s.self_excluded ? `  (${s.self_excluded} of ours dropped)` : ""}${s.truncated ? "  TRUNCATED" : ""}${s.retention_short ? "  (source keeps less than the window)" : ""}  [${s.source}${s.why ? `: ${s.why}` : ""}${s.status ? `: ${s.status}` : ""}]`);
   for (const t of f.transitions) if (t.rate != null) console.log(`    ${String(t.id ?? "?").padEnd(40)} ${(t.rate * 100).toFixed(1)}% (prior ${t.prior_rate == null ? "—" : (t.prior_rate * 100).toFixed(1) + "%"})  ${t.vs_prior.verdict}${t.note ? `  (${t.note})` : ""}`);
 }
 for (const x of result.experiments) console.log(`  experiment ${x.id}: ${x.verdict}${x.decides ? ` (decides ${x.decides})` : ""}`);

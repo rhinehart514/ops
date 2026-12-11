@@ -9,7 +9,7 @@ A reader with no context sees only the screenshots, never the repo, the brief or
 A separate judge, which also has no repo, compares the answer with what the builder meant (`intent` and `first_action` on the screen in the ledger's `use.core_screens`) and returns `yes`, `partial` or `no` with one sentence.
 
 ```bash
-node scripts/coldread.mjs <id> --screen=<screen-id> --shots=<a.jpg,b.jpg> [--compare=<c.jpg,d.jpg>] [--runs=3] [--label=before|after]
+node "${CLAUDE_SKILL_DIR}/scripts/coldread.mjs" <id> --screen=<screen-id> --shots=<a.jpg,b.jpg> [--compare=<c.jpg,d.jpg>] [--runs=3] [--label=before|after]
 ```
 
 - The reader runs through `claude -p` in an empty folder holding only copies of the shots. It gets only the Read tool, no settings, no MCP, and a neutral system prompt. A run that reads any file outside that folder fails.

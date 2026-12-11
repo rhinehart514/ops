@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// The scoreboard, from its sources: the owner's verdicts in the repo's design verdicts log,
+// The scoreboard, from its sources: the owner's verdicts in the repo's design verdicts log
+// (built screens, tagged `· material`, scored first), material.mjs blind reads,
 // predictions (the ledger's use.predictions, resolved from that log, plus your private
 // prediction log if you keep one), cold-read run files, and cro's stranger runs. Nothing here
 // is typed in by an agent. The floor gates a change (an experiment is killed if its
@@ -26,6 +27,12 @@ const readRun = (f) => { if (!f) return null; const p = f.includes("/") ? f : jo
 const shown = (U.shown ?? []).map((s) => { const v = find(s.verdict_heading); return { ...s, verdict: v?.kind ?? "pending", words: v?.quote ? quote(v.quote, 160) : null }; });
 const judged = shown.filter((s) => s.verdict === "accept" || s.verdict === "reject");
 const acc = judged.filter((s) => s.verdict === "accept").length;
+// Built screens (verdicts tagged `· material`) are the main score; sketch verdicts are reported beside them.
+const rateOf = (xs) => { const j = xs.filter((s) => s.verdict === "accept" || s.verdict === "reject"); const a = j.filter((s) => s.verdict === "accept").length; return { shown: xs.length, accepted: a, rejected: j.length - a, rate: j.length ? Math.round((a / j.length) * 100) : null }; };
+const staged = shown.map((s) => ({ ...s, stage: find(s.verdict_heading)?.stage ?? "sketch" }));
+const byStage = { material: rateOf(staged.filter((s) => s.stage === "material")), sketch: rateOf(staged.filter((s) => s.stage === "sketch")) };
+// Blind reads (material.mjs blind): newest per screen.
+const blind = []; { const seen = new Set(); for (const f of runFiles(id, "use", "blind").reverse()) { const r = f.read(); if (seen.has(r.screen)) continue; seen.add(r.screen); blind.push({ screen: r.screen, parity: r.parity, pass: r.pass, file: f.file }); } }
 const acceptance = { shown: shown.length, accepted: acc, rejected: judged.length - acc, other: shown.length - judged.length, rate: judged.length ? Math.round((acc / judged.length) * 100) : null };
 
 // 2. Predictions. Ledger ones resolve from the verdict log entry, never from memory.
@@ -36,7 +43,9 @@ const resolved = all.filter((p) => (p.outcome === "accept" || p.outcome === "rej
 const hits = resolved.filter((p) => p.outcome === p.predicted).length;
 const byConf = {};
 for (const p of resolved) { const k = p.conf ?? "unset"; byConf[k] ??= { resolved: 0, hits: 0 }; byConf[k].resolved++; if (p.outcome === p.predicted) byConf[k].hits++; }
-const predictions = { made: all.length, from_ledger: preds.length, from_private_log: plog.lines.length, resolved: resolved.length, hits,
+// A log that only ever predicts accept says little: at least one in four should take the other side.
+const nonAccept = all.filter((p) => p.predicted && p.predicted !== "accept").length;
+const predictions = { one_sided: all.length >= 6 && nonAccept / all.length < 0.25, non_accept_predicted: nonAccept, made: all.length, from_ledger: preds.length, from_private_log: plog.lines.length, resolved: resolved.length, hits,
   hit_rate: resolved.length ? Math.round((hits / resolved.length) * 100) : null, by_confidence: byConf };
 
 // 3. Cold reads: newest per screen and label.
@@ -78,7 +87,7 @@ if (flag("experiment")) {
 const taste = tasteInEffect();
 const out = { id, date: today(), mode: U.mode ?? "readiness",
   taste: taste.map((t) => ({ file: t.file, source: t.source })),
-  score: { acceptance, predictions, cold_reads: cold, cro },
+  score: { material: byStage.material, sketch: byStage.sketch, acceptance, predictions, blind, cold_reads: cold, cro },
   experiments: (U.experiments ?? []).map(judgeExperiment),
   shown,
   verdict_log: { path: repo.verdicts, found: logText != null, entries: log.length, accept: log.filter((v) => v.kind === "accept").length, reject: log.filter((v) => v.kind === "reject").length },
@@ -87,7 +96,11 @@ const f = writeRun(id, "use", "score", out);
 console.log(`${id} use score ${out.date} (${out.mode})`);
 console.log(`  taste: ${taste.map((t) => `${t.file} ${t.source === "own" ? "yours" : "default"}`).join(", ")}`);
 console.log(`  verdict log: ${logText == null ? `not found at ${repo.verdicts}` : `${log.length} entries`}`);
-console.log(`  owner: ${acceptance.shown} shown, ${acceptance.accepted} accepted, ${acceptance.rejected} rejected${acceptance.rate != null ? ` (${acceptance.rate}%)` : ""}`);
+console.log(`  built (material): ${byStage.material.shown} shown, ${byStage.material.accepted} accepted, ${byStage.material.rejected} rejected${byStage.material.rate != null ? ` (${byStage.material.rate}%)` : ""}  <- the main score`);
+console.log(`  sketches: ${byStage.sketch.shown} shown, ${byStage.sketch.accepted} accepted, ${byStage.sketch.rejected} rejected${byStage.sketch.rate != null ? ` (${byStage.sketch.rate}%)` : ""}`);
+for (const b of blind) console.log(`  blind read ${b.screen}: ours taken as shipped ${b.parity ?? "?"}% (${b.pass ? "pass" : "not yet"})`);
+console.log(`  owner, all stages: ${acceptance.shown} shown, ${acceptance.accepted} accepted, ${acceptance.rejected} rejected${acceptance.rate != null ? ` (${acceptance.rate}%)` : ""}`);
+if (predictions.one_sided) console.log(`  predictions are one-sided: ${nonAccept} of ${all.length} predicted anything but accept, so the hit rate says little`);
 console.log(`  predictions: ${predictions.made} made, ${predictions.resolved} resolved${predictions.hit_rate != null ? `, hit rate ${predictions.hit_rate}%` : ""}${plog.exists ? "" : " (no private prediction log)"}`);
 for (const c of cold) console.log(`  cold read ${c.screen} (${c.label}): ${c.match_rate ?? "?"}%`);
 console.log(`  cro: ${cro ? `${cro.file}${jobs.length ? "" : " (no experiment names a job yet)"}` : "no stranger run yet"}`);

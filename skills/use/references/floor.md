@@ -3,7 +3,7 @@
 The floor must pass before anything reaches the owner, and it adds nothing to the score. A screen that passes every line below can still be generic: a gate can pass through a run of rejections in a row, because it was never what was being judged.
 
 ```bash
-node scripts/floor.mjs <id>
+node "${CLAUDE_SKILL_DIR}/scripts/floor.mjs" <id>
 ```
 
 ## What it checks
@@ -12,7 +12,8 @@ node scripts/floor.mjs <id>
 - **Index sync.** The component files on disk under the configured folders are compared with the index file (`COMPONENTS.md`, `components/INDEX.md`). It reports files missing from the index and index paths whose file is gone.
 - **Five states, by hand.** Every screen and pattern you touched handles empty, loading, error, long or huge data, and a phone width. Empty and error get different words and actions. Use the repo's gallery (a dev route or Storybook) when it has one.
 - **Keyboard.** `look.mjs` records the trail. You must be able to reach the first action, see focus at every stop, close what opened with Esc, and not lose focus behind an overlay.
-- **Motion.** Motion carries meaning or it doesn't happen. 150 to 200 ms for small UI changes (open, close, a count changing). Animate transform and opacity only, with no layout shift. Reduced motion turns transforms off. Drags follow the hand with no easing. `look.mjs` reports layout shift.
+- **Motion.** Motion carries meaning or it doesn't happen. Keyboard actions and anything seen a hundred times a day don't animate. 150 to 200 ms for small UI changes (open, close, a count changing), with custom ease-out curves for entering and exiting. Animate transform and opacity only, with no layout shift. Reduced motion keeps fades and drops movement. Drags follow the hand with no easing. Exact curves, durations and press and popover rules are in the motion lens ([craft/lenses.md](craft/lenses.md)). `look.mjs` reports layout shift.
+- **Escalation triggers.** These fail the floor on sight (they're `better-interface`'s triggers): a control with no accessible name, no visible focus, a pointer-only path, motion that ignores reduced motion, clipping at 320px or 200% zoom, a failing contrast pair, meaning carried by colour alone, a destructive action with no confirmation or undo, truncation with no way to the full value, an error with no way to recover.
 
 ## How the system is built
 

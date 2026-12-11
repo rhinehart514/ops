@@ -23,7 +23,7 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 Node 20+, no install. Run them from this skill's directory; they import the shared `lib/` at the repo root, so install by symlink, not by copying one skill. Both read the ledger and write a dated run file. Neither writes the ledger; the run does.
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/stranger.mjs" <id> [--devices=desktop,phone] [--runs=3] [--only=a,b] [--model=sonnet] [--judge=off]
+node "${CLAUDE_SKILL_DIR}/scripts/stranger.mjs" <id> [--devices=desktop,phone] [--runs=3] [--only=a,b] [--origin=http://localhost:3000] [--model=sonnet] [--judge=off]
 node "${CLAUDE_SKILL_DIR}/scripts/funnel.mjs" <id> [--days=7] [--since=YYYY-MM-DD] [--only=funnel-a,funnel-b]
 ```
 
@@ -31,16 +31,18 @@ node "${CLAUDE_SKILL_DIR}/scripts/funnel.mjs" <id> [--days=7] [--since=YYYY-MM-D
 
 - set Global Privacy Control, so the product's analytics ignore the run
 - stop at counted outbound links (`conversion.outbound_path`, a regex on the path) before they add a production click, and mark the goal reached
+- stop at `tel:` and `mailto:` links the same way: on a services site a call or an email is the conversion
 - log each page's status and time to first byte
 - log failed requests
 
-A Haiku judge grades each run against the job's criterion. Per device the run reports finish rate, clicks (including links followed by address), fields typed, seconds to the goal, dead ends, console and network errors, crashes (pages matching `conversion.crash_pattern`) and median time to first byte. It sends a marker request at its start and end (`/robots.txt?ops-check=<run>`) so counts can drop the run's own traffic. It checks first that the `claude` CLI is installed and the site answers, and stops with a one-line reason if not. `CRO_DEBUG=<file>` saves the raw agent stream and console for one run.
+A Haiku judge grades each run against the job's criterion. Per device the run reports finish rate, clicks (including links followed by address), fields typed, seconds to the goal, dead ends, console and network errors, crashes (pages matching `conversion.crash_pattern`) and median time to first byte. It sends a marker request at its start and end (`/robots.txt?ops-check=<run>`, with the user agent `ops-check/<run>-start|end` for request records that drop query strings) so counts can drop the run's own traffic. `--origin` runs the same jobs against a preview or a local production build, the "after" run before a merge. It checks first that the `claude` CLI is installed and the site answers, and stops with a one-line reason if not. `CRO_DEBUG=<file>` saves the raw agent stream and console for one run.
 
 `funnel.mjs` counts each step of `conversion.funnels` for the window and the one before it. Every step names a source from the ledger's `sources`; the adapters are in `lib/sources.mjs`:
 
 - `gcloud-logging` or `access-log`: request logs, full-page GETs only, prefetches dropped (`drop_params`)
 - `firestore`, `sql`, `json`: the product's own stored records, as aggregate counts
 - `ga4`: event counts through the Data API, consented visitors only
+- `vercel` (in `scripts/vercel.mjs`): Vercel CDN request records through `npx vercel logs requests`, cached static pages included, about 14 days kept. It counts browser user agents only, and the source needs `team`, `project` and `host`. Records carry no query string, so stranger markers travel in the user agent.
 - `missing`: a step the product doesn't track yet. It is reported as a gap, never estimated.
 
 A source that isn't configured, or whose CLI or sign-in is missing, is listed under "not measured" with the fix. It writes counts only: no addresses people typed, no IPs, no emails, no ids. It also judges registered experiments.
@@ -150,4 +152,7 @@ Each carries the month it was learned, so a later run can check whether it still
 - **Agents navigate by address** (2026-12). The stranger agent often finds a link with `browser_find` and opens its URL instead of clicking it. A navigation to an address that appeared on an earlier page counts as a click. Any other address counts as typed and fails the run.
 - **The goal placeholder** (2026-12). The judge failed runs that reached an outside link because it saw the placeholder page that keeps counted outbound clicks out of production counts. The judge prompt now says the placeholder means the goal was reached. Keep that line.
 - **Crashes behind a path** (2026-12). A phone-only crash (React's maximum update depth error) happened only after a client-side click from an expanded group on a list page. The same item page loaded fine directly, and the same click on desktop worked. Reproduce the path, not the URL.
+- **Calls are the conversion on a services site** (2026-12). Ask the agent to "tap the number": told to "call the office", it found the number every time and declined to tap, because a browser can't call. The init script stops at `tel:` and `mailto:` and marks the goal.
+- **Run the after against a local build before a merge** (2026-12). `stranger.mjs --origin=http://localhost:<port>` against the production build (`next start`, for one). Keep `expect.url_any` host-agnostic (`://[^/]+/contact`).
+- **CDN request records and scanners** (2026-12). Browser-looking scanners hit `/` hundreds of times a week on a small site's CDN logs. Read the landing step as an upper bound, and check deeper pages against whether the same visitor fetched the page's assets.
 - **Analytics connectors** (2026-12). A product-analytics connector can fail auth while the product's events only reach it after consent anyway. Check which visitors a source can see before relying on it, and prefer the source that counts people who decline.

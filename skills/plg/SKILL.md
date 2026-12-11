@@ -176,3 +176,4 @@ Each carries the month it was learned, so a later run can check whether it still
 - Phones hide CTAs (2026-12). A peer's "Sign up" sits behind the menu on an iPhone-sized screen, so a pattern that works on desktop finds nothing on the phone. Give a peer's CTA pattern the phone's alternative too (`^sign up$|^star`).
 - Bot blocking varies by bot (2026-12). One peer page answered 200 to Slackbot and 403 to LinkedInBot and Twitterbot from the same machine. That is `unknown`, so check it by hand, not as a broken preview.
 - Cookie banners come first (2026-12). On a site with a consent banner, a recipient's first two first-screen actions were the cookie choice. Read first-screen actions past it.
+- In-page dialogs don't move the page either (2026-12). An "Order" CTA that opens an order-sheet `<dialog>` read as "click did not go anywhere". Before calling a CTA broken, check in your own window whether a dialog opened.

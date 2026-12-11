@@ -4,7 +4,8 @@
 // an account a play only when it has at least `min_signals` independent signals
 // (different sources) inside `window_days`, at least `min_account_scoped` of them
 // about the account itself (not just its market), and a proof we can build for it.
-// Ranks plays by stacked strength x fit / effort, keeps the top `max_open`, drops
+// Ranks plays by stacked strength x fit / effort, keeps the top `max_open` per signal
+// combination for up to `max_plays` combinations, drops
 // the rest with a reason, and never re-proposes a dropped account until it has a
 // signal about itself it didn't have when dropped. Says why every account passed or didn't.
 //
@@ -123,9 +124,18 @@ for (const a of accounts.values()) {
 out.sort((x, y) => y.rank - x.rank || y.strength - x.strength);
 
 // ---- hunt: a play is one signal combination with a small batch of targets ----
+// Each signal combination is its own play with its own batch: the top `max_open` targets
+// per combination (default 15, the batch cap until a play proves traction), for at most
+// `max_plays` combinations (default 3). One global top 15 lets the freshest combination crowd
+// out every other, so no second combination could ever be compared. Drop the rest with a
+// reason and never re-propose them until they show a new signal.
+S.max_plays ??= 3;
 const passing = out.filter((a) => a.passes);
-const open = passing.slice(0, S.max_open);
-const overflow = passing.slice(S.max_open).map((a) => ({ key: a.key, name: a.name, date: today(), reason: `ranked ${a.rank}, below the top ${S.max_open} this run`, evidence: a.signals.map((s) => s.id) }));
+const combos = [...new Set(passing.map((a) => a.combo))].slice(0, S.max_plays);
+const open = passing.filter((a) => combos.includes(a.combo) && passing.filter((b) => b.combo === a.combo).indexOf(a) < S.max_open);
+const overflow = passing.filter((a) => !open.includes(a)).map((a) => ({ key: a.key, name: a.name, date: today(), reason: combos.includes(a.combo) ? `ranked ${a.rank}, below the top ${S.max_open} of ${a.combo} this run` : `${a.combo} is past the ${S.max_plays} plays open this run`, evidence: a.signals.map((s) => s.id) }));
+// Drafts: the best target of each play first, then by rank, up to max_drafts per product.
+const draftKeys = new Set([...combos.map((c) => open.find((a) => a.combo === c)), ...open].filter(Boolean).map((a) => a.key).filter((k, i, l) => l.indexOf(k) === i).slice(0, S.max_drafts));
 const faded = [...prevPlays].filter((k) => !open.some((a) => a.key === k)).map((k) => {
   const a = out.find((x) => x.key === k);
   return { key: k, name: a?.name ?? k, date: today(), reason: a ? `signals faded or fell out of the window: ${a.why}` : "no signal left inside the window", evidence: a?.signals.map((s) => s.id) ?? [] };
@@ -136,8 +146,8 @@ const sourcesChecked = Object.entries(scouts).map(([n, s]) => `${n}: ${s.status}
 const res = {
   id, date: today(), settings: S, evidence_files: files.map((f) => f.file),
   counts: { evidence: evidence.size, accounts: out.length, passing: passing.length, open: open.length, dropped_now: overflow.length + faded.length,
-    by_reason: out.filter((a) => !a.passes).reduce((m, a) => { const r = a.why.split(";")[0].replace(/\d+ independent signals?/, "N independent signals"); m[r] = (m[r] ?? 0) + 1; return m; }, {}) },
-  plays: Object.values(open.reduce((m, a, i) => { (m[a.combo] ??= { combo: a.combo, targets: [] }).targets.push({ ...a, draft: i < S.max_drafts }); return m; }, {})),
+    by_reason: out.filter((a) => !a.passes).reduce((m, a) => { const r = a.why.split(";")[0].replace(/\d+ independent signals?/, "N independent signals").replace(/ranked [\d.]+/, "ranked"); m[r] = (m[r] ?? 0) + 1; return m; }, {}) },
+  plays: Object.values(open.reduce((m, a, i) => { (m[a.combo] ??= { combo: a.combo, targets: [] }).targets.push({ ...a, draft: draftKeys.has(a.key) }); return m; }, {})),
   new_since_last_run: fresh, faded, overflow,
   hunt: open.length ? `${fresh.length} new account${fresh.length === 1 ? "" : "s"} crossed the threshold; ${faded.length} faded` : `none found. Sources checked: ${sourcesChecked.join(" | ") || "none"}`,
   sources_checked: sourcesChecked,
