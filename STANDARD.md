@@ -10,7 +10,7 @@ Each skill owns one stage, from what the product should be to how it reaches peo
 |---|---|---|---|
 | Worth building | `prd` | `prd` | The owner's accept, reject and defer calls on each move, then the building skill's own KEEP or KILL verdict on it, and net surface (routes, core-flow steps, fields) counted from the repo and a live walk |
 | Found by search | `seo` | `site` | Search Console, live-page checks, experiments against unchanged pages |
-| Named by AI | `geo` | `items` | Answer panel (who gets named, which pages get cited), footprint checks |
+| Named by AI | `geo` | `items` | Answer panel (who gets named, which pages get cited), footprint checks, ASO score against ranking peers |
 | Used by agents | `aao` | `agent` | Real agents running real tasks on the live server, server usage logs |
 | Converted on arrival | `cro` | `conversion` | Stranger runs in a cold browser, funnel counts from the product's own sources |
 | Spread by users | `plg` | `plg` | Link previews and cold recipient loads, counts of shared links opened |

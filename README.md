@@ -27,7 +27,7 @@ Then ask: "ask jacob", "seo week", "why doesn't ChatGPT mention us", "can agents
 | Skill | Gets the product | Scored by |
 |---|---|---|
 | `seo` | found by search | Search Console, experiments against pages that didn't change |
-| `geo` | named by AI | your off-site footprint and a panel of real Gemini answers |
+| `geo` | named by AI and the app stores | your off-site footprint, a panel of real Gemini answers, and App Store and Google Play listings scored against the apps that rank |
 | `aao` | used by agents | Claude Code and Codex running real tasks on your live MCP server |
 | `cro` | converted on arrival | a stranger in a cold browser on desktop and phone, your funnel counts |
 | `plg` | shared | how your links preview and open for someone new, shares that bring people in |

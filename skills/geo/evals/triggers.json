@@ -4,6 +4,8 @@
  {"query": "Get Shelfwise listed on G2, AlternativeTo and Wikidata.", "should_trigger": true},
  {"query": "Submit our MCP server to the Claude directory and ChatGPT plugins.", "should_trigger": true},
  {"query": "Find more places we should be mentioned so AI recommends us.", "should_trigger": true},
+ {"query": "Score our App Store listing and tell me how it stacks up against other habit tracker apps.", "should_trigger": true},
+ {"query": "Why don't we show up when people search 'habit tracker' on Google Play?", "should_trigger": true},
  {"query": "Audit the schema and tags on example.com.", "should_trigger": false},
  {"query": "Why did impressions drop on our docs site this month?", "should_trigger": false},
  {"query": "Write a launch tweet for the new feature.", "should_trigger": false},
