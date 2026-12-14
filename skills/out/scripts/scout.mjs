@@ -389,7 +389,7 @@ async function openDataOwner(cfg) {
     const c = cfg.corroborate; st.checked.push(c.url);
     const cr = await soda(c.url, { $select: `${c.place_field},${c.date_field}`, $where: fill(c.where ?? `${c.date_field} > '{since}'`, { since }), $limit: "50000" });
     if (!cr) return { ...st, status: "failed", note: "corroborate query failed" };
-    for (const r of cr) { const p = String(r[c.place_field]), d = String(r[c.date_field]).slice(0, 10); if ((corro.get(p) ?? "") < d) corro.set(p, d); }
+    for (const r of cr) { if (!r[c.place_field]) continue; const p = String(r[c.place_field]), d = String(r[c.date_field]).slice(0, 10); if ((corro.get(p) ?? "") < d) corro.set(p, d); }
   }
   const ids = [...new Set([...rows, ...rech].map((r) => r[cfg.join_field]))].filter((x) => x && x !== "0");
   const ownerOf = {}, pat = o.org_pattern ? new RegExp(o.org_pattern, "i") : ORG;
@@ -400,13 +400,14 @@ async function openDataOwner(cfg) {
   }
   const co = new Map();
   const org = (n) => co.get(n) ?? (co.set(n, { n, recs: new Map(), corro: new Map(), rech: new Map(), areas: new Set() }), co.get(n));
-  for (const r of rows) for (const n of ownerOf[r[cfg.join_field]] ?? []) {
+  // A record with no place (a missing bbl) can't be matched across sources (2026-12: "undefined" matched "undefined").
+  for (const r of rows) for (const n of r[cfg.place_field] ? ownerOf[r[cfg.join_field]] ?? [] : []) {
     const x = org(n), p = String(r[cfg.place_field]), d = String(r[cfg.date_field]).slice(0, 10);
     x.recs.set(p, (x.recs.get(p) ?? 0) + 1); if (cfg.area_field && r[cfg.area_field]) x.areas.add(r[cfg.area_field]);
     if (corro.has(p)) x.corro.set(p, corro.get(p));
     if ((x.latest ?? "") < d) x.latest = d;
   }
-  for (const r of rech) for (const n of ownerOf[r[cfg.join_field]] ?? []) { const x = org(n), p = String(r[cfg.place_field]); if ((x.rech.get(p) ?? "") < r._d) x.rech.set(p, r._d); }
+  for (const r of rech) for (const n of r[cfg.place_field] ? ownerOf[r[cfg.join_field]] ?? [] : []) { const x = org(n), p = String(r[cfg.place_field]); if ((x.rech.get(p) ?? "") < r._d) x.rech.set(p, r._d); }
   const min = cfg.min_places ?? 2;
   let emitted = 0;
   for (const x of co.values()) {

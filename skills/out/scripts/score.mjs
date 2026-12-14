@@ -158,14 +158,20 @@ const file = writeRun(id, "out", "accounts", res);
 if (flag("save")) {
   try {
     writeBlock(id, "out", (b) => {
-      const keep = (b.plays ?? []).filter((p) => p.status && p.status !== "open"); // approved, sent or judged plays stay as they are
+      // Approved, sent or judged plays stay as they are, and so does an open play this scorer
+      // marked `hand_made: true` (researched by hand, like city pilots). An open play the scorer makes
+      // again keeps its id, pipeline plan and bet; only its targets are re-ranked (2026-12: a
+      // save wiped a hand-made play and every pipeline plan).
+      const made = new Set(res.plays.map((p) => p.combo));
+      const prevOpen = new Map((b.plays ?? []).filter((p) => p.status === "open" && made.has(p.combo)).map((p) => [p.combo, p]));
+      const keep = (b.plays ?? []).filter((p) => (p.status && p.status !== "open") || (p.status === "open" && p.hand_made));
       const have = new Set(keep.map((p) => p.combo));
       b.plays = [...keep, ...res.plays.filter((p) => !have.has(p.combo)).map((p) => ({
-        id: `out-${today()}-${p.combo.replace(/[^a-z0-9]+/gi, "-")}`, combo: p.combo, status: "open", found: today(),
+        id: prevOpen.get(p.combo)?.id ?? `out-${today()}-${p.combo.replace(/[^a-z0-9]+/gi, "-")}`, combo: p.combo, status: "open", found: prevOpen.get(p.combo)?.found ?? today(),
         targets: p.targets.map((a) => ({ key: a.key, name: a.name, kind: a.kind, rank: a.rank, signals: a.signals.map((s) => ({ id: s.id, type: s.type, url: s.url, seen: s.seen })), draft: a.draft ? "pending" : null })),
         proof: p.targets[0].proof.what,
-        pipeline: { status: "plan-only", plan: null, paths_to_delete_if_killed: [] },
-        bet: { metric: "positive_replies", min_count: 1, source: "replies", before: 0, sends: 0, kill_date: new Date(now + 21 * DAY).toISOString().slice(0, 10), verdict: "pending" },
+        pipeline: prevOpen.get(p.combo)?.pipeline ?? { status: "plan-only", plan: null, paths_to_delete_if_killed: [] },
+        bet: prevOpen.get(p.combo)?.bet ?? { metric: "positive_replies", min_count: 1, source: "replies", before: 0, sends: 0, kill_date: new Date(now + 21 * DAY).toISOString().slice(0, 10), verdict: "pending" },
       }))];
       const d = new Map((b.dropped ?? []).map((x) => [x.key, x]));
       for (const x of [...overflow, ...faded]) d.set(x.key, x);

@@ -69,7 +69,8 @@ $OPS_HOME/
 | `type`, `brand`, `domain`, `category`, `competitors`, `prompts`, `slugs` | shared, created by whichever skill runs first | who the product is and what buyers ask |
 | `prd` | `prd` | the ICP, the map of flows and objects, every move shown to the owner with their call, its handoff and the building skill's verdict |
 | `site` | `seo` | on-site checklist items (`ssr`, `robots-named`, `agent-markdown`, ...) |
-| `items` | `geo` | off-site checklist items (`wikidata`, `review-sites`, `claude-directory`, ...) |
+| `items` | `geo` | off-site checklist items (`wikidata`, `review-sites`, `claude-directory`, `app-stores`, ...) |
+| `apps` | `geo` | the product's App Store id and Play package, store search keywords and named peers, read by `aso.mjs` |
 | `agent` | `aao` | endpoints, usage command, suite scores, checklist items, experiments |
 | `sources` | shared | where counts come from: one entry per source, read by every skill that counts |
 | `conversion` | `cro` | whether visitors finish the core jobs once they land: funnels, stranger-run baseline, experiments |

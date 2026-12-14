@@ -1,11 +1,13 @@
 ---
 name: geo
-description: Off-site AI visibility (GEO/AEO) runner for your products. Gets each product named by ChatGPT, Claude, Perplexity and Google AI. It works through a fixed checklist (review sites, Wikidata, Claude and ChatGPT directories, Show HN, public repo, roundups, awesome lists, YouTube, Reddit, branded search), then hunts for new openings in what the engines cite. Keeps a ledger per product so each run picks up where the last stopped. Use when the owner asks to get a product recommended or cited by AI, about GEO, AEO, AI presence, directories, listings, Wikidata, "submit to the Claude/ChatGPT directory", "why doesn't ChatGPT mention us", "geo week", or wants more off-site openings. On-site pages, tags, schema and Search Console belong to the `seo` skill.
+description: Off-site AI visibility (GEO/AEO) runner for your products. Gets each product named by ChatGPT, Claude, Perplexity and Google AI. It works through a fixed checklist (review sites, Wikidata, Claude and ChatGPT directories, Show HN, public repo, roundups, awesome lists, YouTube, Reddit, branded search), then hunts for new openings in what the engines cite. Keeps a ledger per product so each run picks up where the last stopped. Also scores App Store and Google Play listings (ASO) out of 100 against the apps that rank for the same searches. Use when the owner asks to get a product recommended or cited by AI, about GEO, AEO, AI presence, directories, listings, Wikidata, "submit to the Claude/ChatGPT directory", "why doesn't ChatGPT mention us", "geo week", about ASO, app store ranking, an App Store or Google Play listing, app title, subtitle, keywords, screenshots or ratings, or wants more off-site openings. On-site pages, tags, schema and Search Console belong to the `seo` skill.
 ---
 
 # GEO
 
 Engines name brands from what the rest of the web says about them: mentions, review sites, lists, Reddit, YouTube, GitHub, Wikidata and their own app directories. One study put third-party pages at about 85% of what drives a mention. This skill builds that footprint for each product, one checklist item at a time. When the checklist is done, it finds new openings from what the engines actually cite.
+
+App stores are the same job on another shelf. When a product ships an iOS or Android app, the App Store and Google Play decide whether it's named for "an app that does X", and assistants answering that question cite store pages. So `geo` also scores each store listing (ASO) and benchmarks it against the apps that rank for the same searches. Rubric, benchmarks and the ledger's `apps` block: [references/aso.md](references/aso.md).
 
 `seo` owns everything on our own domains (answer pages, comparisons, freshness, schema, crawl). When an opening here needs an on-site page, hand it to `seo` as a move. Don't build it here.
 
@@ -19,15 +21,18 @@ Everything lives under `OPS_HOME` (env var, default `~/.ops`). Schemas are in th
 - Facts: `$OPS_HOME/facts/<id>.json` (shared with `seo`). Every listing copies its facts from here. An unconfirmed fact (`"confirmed": false`) can be drafted into a kit but not submitted.
 - Product list and owners: `$OPS_HOME/projects.json`. Only `kind: product`.
 - How-to for every item, with sources and dates: [references/playbook.md](references/playbook.md).
+- ASO runs: `$OPS_HOME/presence/<id>/aso-<date>.json`. The score rubric and the benchmarks are in [references/aso.md](references/aso.md).
 
 Scripts (Node 20+, no install):
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/panel.mjs" <id> [--runs=1] [--model=gemini-3.8-flash]   # asks Gemini with Google Search: named? who's named instead? which pages cited?
 node "${CLAUDE_SKILL_DIR}/scripts/footprint.mjs" <id>                                     # Wikidata, Hacker News, GitHub, directory pages, robots.txt: what exists right now
+node "${CLAUDE_SKILL_DIR}/scripts/aso.mjs" <id>                                           # App Store and Google Play listings scored out of 100, with peer benchmarks
+node "${CLAUDE_SKILL_DIR}/scripts/aso.mjs" --ios=<id|url> --android=<package> --keywords="a,b"   # any listing, no ledger (a rival's, or before the app has a ledger)
 ```
 
-Run them from this skill's directory. Both read the ledger and write their run file. The panel reads `GOOGLE_GENERATIVE_AI_API_KEY` from the environment or from `$OPS_HOME/.env`, and never prints it. The footprint's GitHub checks use the `gh` CLI when it's signed in and are skipped otherwise.
+Run them from this skill's directory. Both read the ledger and write their run file. The panel reads `GOOGLE_GENERATIVE_AI_API_KEY` from the environment or from `$OPS_HOME/.env`, and never prints it. The footprint's GitHub checks use the `gh` CLI when it's signed in and are skipped otherwise. `aso.mjs` needs no key: it reads the public store pages and the iTunes Search API.
 
 ## Ledger
 
@@ -41,6 +46,7 @@ Run them from this skill's directory. Both read the ledger and write their run f
   "competitors": ["Rival A", "Rival B", "Rival C"],
   "prompts": ["what's the best inventory system for a small bookstore", "..."],
   "slugs": { "alternativeto": "", "saashub": "", "g2": "", "producthunt": "" },
+  "apps": { "ios": "", "android": "", "country": "us", "keywords": ["habit tracker", "..."], "peers": { "ios": [], "android": [], "count": 5 } },
   "items": { "wikidata": { "status": "todo", "url": null, "date": null, "note": "" } },
   "opportunities": [ { "skill": "geo", "found": "2026-12-08", "source": "panel: 'best X' cites example.com/list", "what": "pitch inclusion", "status": "open | kit-ready | waiting-owner | done | dropped", "url": null } ],
   "updated": "2026-12-08"
@@ -78,8 +84,9 @@ Crawler access, server rendering, Markdown for agents and `llms.txt` are on-site
 | `affiliate`: a PartnerStack or Rewardful program | ✓ paid | | | ✓ paid |
 | `community-listings`: named on the local ecosystem's resource pages (accelerators, universities, chambers, meetups) | | ✓ | ✓ | |
 | `linkedin-x-profiles`: company profiles with the same one-line description as everywhere else | ✓ | ✓ | ✓ | ✓ |
+| `app-stores`: listing live on each store the product ships to, ASO score 70 or more and at or above the peer median, top 10 for at least one target keyword | if app | if app | if app | ✓ |
 
-Order is cheapest lasting win first: review-sites or local-profiles, wikidata, mcp-ready, claude-directory, chatgpt-plugins, then the rest. Wikidata goes after the first independent listing exists, so it has a reference to cite.
+Order is cheapest lasting win first: app-stores (for an app, the store is the main shelf), review-sites or local-profiles, wikidata, mcp-ready, claude-directory, chatgpt-plugins, then the rest. Wikidata goes after the first independent listing exists, so it has a reference to cite.
 
 ## Trust
 
@@ -100,10 +107,12 @@ Reddit and Hacker News punish anything that reads like marketing. Drafts there a
 1. **Load.** For each product in scope (the owner asked about one, or all `kind: product` with `owner: self`, plus `owner: other` products as kits for their owners), read the ledger. If there isn't one, create it from `$OPS_HOME/facts/<id>.json` and the live site:
    - `type`, `brand`, `domain`, `category`, 3 competitors.
    - 8–12 prompts across discovery, best-for, alternatives, comparison, trust and price, in the words a buyer would type to an assistant, not in your own category jargon.
+   - If the product ships an app: the `apps` block, with 3–6 store keywords (what people type into the store search). Include one "best app for …" prompt among the panel prompts.
    - Every checklist item for the type set to `todo` or `n/a` with a reason.
-2. **Measure.** Run `footprint.mjs` and `panel.mjs` for each product, in parallel subagents when there are many. Update item statuses from what footprint shows live (`pending-review` becomes `done` only when it is live).
+2. **Measure.** Run `footprint.mjs` and `panel.mjs` for each product, plus `aso.mjs` when it has an `apps` block, in parallel subagents when there are many. Update item statuses from what footprint shows live (`pending-review` becomes `done` only when it is live).
 3. **Work the checklist.** Take the first open items in order, up to 5 per product per run. For each, follow its playbook entry:
    - Agent-doable (crawler access, MCP annotations, open-sourcing a piece, a branded-search page): make the change in the repo and ship it by the trust table. On-site pages go to `seo` as a move.
+   - `app-stores`: take the lowest-scoring checks in the ASO run that peers pass, and write the new title, subtitle or short description, keyword field, description opener and screenshot captions into `kits/app-stores.md`, each with its character count against the limit. A metadata change goes live only through App Store Connect or Play Console, so it's the owner's send. Ratings come only from real users, through the in-app review prompt at a moment of success.
    - Needs a sign-in or a send: build the kit at `$OPS_HOME/presence/<id>/kits/<item>.md`. Include every field copied from facts at each length limit, the assets, the exact submission URL, and for outreach the drafted message. Set the item to `kit-ready` and add an inbox line.
    - A kit needs a fact that isn't confirmed: add the question to the inbox instead.
 4. **Hunt for openings.** This runs every time, and it is the whole run once the checklist is done:
@@ -115,6 +124,7 @@ Reddit and Hacker News punish anything that reads like marketing. Drafts there a
      - competitor's own page: a comparison move for `seo`
      - forum, Q&A, docs or wiki: contribution
    - **Rivals.** Monthly, run the `seo` skill's `references/forensics.md` on the top 2 rivals. Off-site tactics they have and we don't become openings here; on-site ones go in the ledger as `skill: seo` openings.
+   - **Store gaps.** For an app: each target keyword where a peer ranks in the top 10 and we don't, and each check most peers pass and we fail, becomes an opening. A thin category (peer median under 100 ratings) is an opening on its own.
    - **Competitor footprint.** Where the top competitor is listed and we aren't: directories, awesome lists (`gh search code "<competitor domain>" --filename README.md`), integration marketplaces, alternatives pages.
    - **Wrong answers.** Any panel answer that misstates price, features or category becomes a fix at the source page. On-site fixes go to `seo`, off-site ones to an outreach kit.
    - **New surfaces.** If `references/playbook.md` "Last checked" is over 30 days old, search for new AI directories, app or plugin stores, and citation studies. Add what's real to the playbook with source and date, and add matching items to ledgers.
@@ -122,7 +132,7 @@ Reddit and Hacker News punish anything that reads like marketing. Drafts there a
 5. **Inbox.** Write `## Off-site (geo)` into the week's `$OPS_HOME/reports/<date>/INBOX.md` when the `seo` weekly run is going. Otherwise write `$OPS_HOME/reports/<date>/GEO.md` and show it to the owner. It has three parts:
    - Decisions: one `- [ ]` per sign-in or send, as product, action, kit path, URL and minutes. Cheapest first.
    - Shipped: code changes with prod checks.
-   - Movement: per product, prompts named this run vs last, new listings live, new openings.
+   - Movement: per product, prompts named this run vs last, new listings live, new openings, and for an app the ASO score per store against the peer median.
 6. **Save.** Write every ledger with `updated`. If `OPS_HOME` is a git repo, commit `presence/` and any playbook edits by path.
 
 ## Judging what worked
@@ -131,6 +141,7 @@ Reddit and Hacker News punish anything that reads like marketing. Drafts there a
 - One panel run is noisy, since answers change from run to run. Use `--runs=3` before calling any movement, and compare against the last three runs, not one.
 - The panel only measures Gemini with Google Search. ChatGPT, Claude and Perplexity share only about 11% of cited domains with each other. Say so in every movement line, and when the owner wants a cross-engine read, check the top 3 prompts by hand in each.
 - Listings and mentions take weeks to show up in answers. Don't call an item a failure inside 30 days.
+- ASO: the score only moves when the listing changes, its ratings move or it is updated, so compare it after a metadata release, not week by week. Store search positions are approximate and noisy: call a rank change only on the median of three runs. The score never judges what the screenshots say; check the first three by eye and write it in the run's notes.
 
 ## Gotchas
 
