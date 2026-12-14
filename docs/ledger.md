@@ -70,6 +70,7 @@ $OPS_HOME/
 | `prd` | `prd` | the ICP, the map of flows and objects, every move shown to the owner with their call, its handoff and the building skill's verdict |
 | `site` | `seo` | on-site checklist items (`ssr`, `robots-named`, `agent-markdown`, ...) |
 | `items` | `geo` | off-site checklist items (`wikidata`, `review-sites`, `claude-directory`, `app-stores`, ...) |
+| `agent_jobs` | `geo` | jobs a person would hand an agent ("find me something that…"), run by `agents.mjs` |
 | `apps` | `geo` | the product's App Store id and Play package, store search keywords and named peers, read by `aso.mjs` |
 | `agent` | `aao` | endpoints, usage command, suite scores, checklist items, experiments |
 | `sources` | shared | where counts come from: one entry per source, read by every skill that counts |
