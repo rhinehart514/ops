@@ -27,7 +27,7 @@ Then ask: "ask jacob", "seo week", "why doesn't ChatGPT mention us", "can agents
 | Skill | Gets the product | Scored by |
 |---|---|---|
 | `seo` | found by search | Search Console, experiments against pages that didn't change |
-| `geo` | named by AI and the app stores | your off-site footprint, a panel of real Gemini answers, and App Store and Google Play listings scored against the apps that rank |
+| `geo` | named by AI, picked by agents, found in the app stores | your off-site footprint, a panel of real Gemini answers, fresh Claude and Codex agents sent to pick a product, and App Store and Google Play listings scored against the apps that rank |
 | `aao` | used by agents | Claude Code and Codex running real tasks on your live MCP server |
 | `cro` | converted on arrival | a stranger in a cold browser on desktop and phone, your funnel counts |
 | `plg` | shared | how your links preview and open for someone new, shares that bring people in |
@@ -44,7 +44,7 @@ They share one ledger per product, so each run knows what the others did. Every 
 Claude Code and Node 20+. Nothing to install. Some skills need more:
 
 - `seo`: Search Console access. Its `seo` CLI isn't in this repo yet, so run [those steps](skills/seo/references/cli.md) by hand for now.
-- `geo`: `GOOGLE_GENERATIVE_AI_API_KEY`, a Gemini key with Search grounding (needs billing).
+- `geo`: `GOOGLE_GENERATIVE_AI_API_KEY`, a Gemini key with Search grounding (needs billing), and the `claude` and `codex` CLIs signed in for agent search.
 - `aao`, `cro`: the `claude` CLI signed in. `aao` can also run `codex`.
 - `plg`, `ret`, `mon`, `out`, `use`: Node 22+ and Google Chrome. `use` also needs your repo on disk.
 - `prd`: your repo on disk and a browser to walk the live product.
