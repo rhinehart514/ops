@@ -32,10 +32,10 @@ Read the one file for the part you're touching, at the moment you touch it, from
 
 ## How they plug into the loop
 
-- **Step 5, material.** Route each blind-read tell to its lens and fix it with that lens's exact value. "Square inner corners in a rounded card" goes to `better-ui/surfaces.md`. "Uneven gaps between the stats" goes to `better-layout/grouping-and-alignment.md`. "Three typefaces in one header" goes to `better-typography`. Then run the blind read again.
+- **Material.** Route each blind-read tell to its lens and fix it with that lens's exact value. "Square inner corners in a rounded card" goes to `better-ui/surfaces.md`. "Uneven gaps between the stats" goes to `better-layout/grouping-and-alignment.md`. "Three typefaces in one header" goes to `better-typography`. Then run the blind read again.
 - **The lens pass, before the owner sees anything built.** Run `better-interface`'s review on the built screen: read its `SKILL.md` and follow it. It reads each domain skill in a fixed order (accessibility, layout, writing, typography, colour, UI, motion) and returns one ranked table. Its escalation triggers are floor failures ([../floor.md](../floor.md)). Its other findings feed the material fixes, cheapest fix first: delete, use the platform, reuse, correct the value, add.
 - **Motion.** Before any animation, ask how often people will see it. Keyboard actions and things seen a hundred times a day don't animate. Motion that does a job (it shows where something went, what changed, what's live) is welcome; motion as decoration isn't. Find the job, then use the curve and duration the lens gives.
 
 ## Where they stop
 
-A lens can pass and the screen can still be generic: correct radii on the wrong idea. That's why direction comes first (step 4) and the blind read and the owner come last. When a lens's rule and the owner's dated reaction disagree on something that's taste, not correctness (density, voice, how many hairlines), the reaction wins. The lens wins on correctness: contrast, focus, hit areas, radius math.
+A lens can pass and the screen can still be generic: correct radii on the wrong idea. That's why direction comes first (the aim step) and the blind read and the owner come last. When a lens's rule and the owner's dated reaction disagree on something that's taste, not correctness (density, voice, how many hairlines), the reaction wins. The lens wins on correctness: contrast, focus, hit areas, radius math.

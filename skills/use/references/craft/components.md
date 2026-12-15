@@ -6,7 +6,7 @@ Load this before building or changing any component. It covers where components 
 
 Before a part is finished, it has to answer two questions from the person's side. A well-made part that fails either one is still generic, and the most common reject on built screens is exactly that: right layout, generic parts.
 
-1. **What does it do for me, right now?** Walk the screen as the person from step 2 and say it in their words. "Shows me what's due this week and what it costs" is a job. "Sets the mood", "shows our brand" and "lets me navigate" are not. A part with no job is cut ([less.md](less.md)), not polished. That covers shell chrome too: a search that searches the wrong thing for this screen, or a rail that's mostly empty, is a part with no job.
+1. **What does it do for me, right now?** Walk the screen as the person from the first read and say it in their words. "Shows me what's due this week and what it costs" is a job. "Sets the mood", "shows our brand" and "lets me navigate" are not. A part with no job is cut ([less.md](less.md)), not polished. That covers shell chrome too: a search that searches the wrong thing for this screen, or a rail that's mostly empty, is a part with no job.
 2. **Could it only be ours?** Flavour comes from the product's subject. Generic parts come from the kit.
    - **Its real material:** the place, the people, the item's own photo, the supplier's logo, the sourced number. Not a stock image, a gradient or an icon in a circle.
    - **Its verbs:** the product's own actions on the control ("Reorder", "Skip this week"), never "View", "Learn more" or "Explore".
@@ -23,15 +23,16 @@ Put invention into layout and composition, never into rebuilding a button.
 
 1. **What the repo already has.** Check the index (`COMPONENTS.md`) first. Extending a primitive with a typed prop beats making a new one.
 2. **21st.dev**, searched one part at a time and named by the job and the kind of product ("reorder list with covers for a bookshop", not "list"). Look at the thumbnails, compare three, then fetch the code for the one you pick. Sections of real landing pages are there too. Run its `check` on the files you changed before the blind read when it's available. Mobbin gives you the composition: how real shipped apps put the part on a screen.
-3. **A real library**: Base UI, Radix, or a shader package for a visual effect. Check the API in current docs at the repo's version first ([../stack.md](../stack.md)).
-4. **The peer's own build.** Read its CSS with `material.mjs spec`, or its source if it's open.
-5. **Hand-built, last.** Only when 1 to 4 came up empty, said in the parts list, and built as a primitive with typed props, never inline in a route.
+3. **A real library**: Base UI, Radix, the curated picks (`pick-ui-library`) for things like virtualized lists, command menus, drawers and drag and drop, or a shader package for a visual effect. Adding one is a normal move when the frontier is built on it ([../problem-first.md](../problem-first.md), section 5). Check the API in current docs at the repo's version first ([../stack.md](../stack.md)).
+4. **The frontier's open source.** When the best build of this part is public (tldraw, cal.com, Dub, the shadcn examples), read its component and its imports before you build ours.
+5. **The peer's own build.** Read its CSS with `material.mjs spec`, or its source if it's open.
+6. **Hand-built, last.** Only when 1 to 5 came up empty, said in the parts list, and built as a primitive with typed props, never inline in a route.
 
 Take the structure and behaviour. Keep the repo's fonts, tokens and colours. When you adapt someone else's component, the first thing to strip is their visual signature: their gradient, their glass, their brand colour (taste #5).
 
 ## What finished looks like up close
 
-These are craft facts, not anyone's taste. They're what blind readers name when they spot the draft. Check each one in the 2x crop; the exact values live in the lenses ([lenses.md](lenses.md)).
+These are craft facts, not anyone's taste, with two exceptions that are the default taste and give way to the taste in effect: how many greys and surface steps, and one image treatment per role. They're what blind readers name when they spot the draft. Check each one in the 2x crop; the exact values live in the lenses ([lenses.md](lenses.md)).
 
 - **Nested corners.** An inner radius is the outer radius minus the padding between them. Square corners inside a rounded card, or equal radii at both levels, look like a draft.
 - **One type ladder.** Every size on the screen comes from one scale. Line height tightens as size grows (about 1.5 for body text, about 1.1 for display). Display type gets slight negative tracking, small caps and mono labels get slight positive tracking. Use one display face, one text face and at most one utility face, and only when the utility face means something (mono for data and times).

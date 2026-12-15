@@ -1,10 +1,12 @@
-# Step 6: the floor
+# The floor
 
 The floor must pass before anything reaches the owner, and it adds nothing to the score. A screen that passes every line below can still be generic: a gate can pass through a run of rejections in a row, because it was never what was being judged.
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/floor.mjs" <id>
+node "${CLAUDE_SKILL_DIR}/scripts/floor.mjs" <id> [--manual=<checks.json>]
 ```
+
+Every check reports `pass`, `fail`, `incomplete` or `n/a`. Missing lint configuration, a baseline whose status is unknown, or a manual check with no evidence is `incomplete`, never a pass. The five states, the keyboard pass and the escalation triggers are checked by hand; record them in the `--manual` file with the evidence (shot paths, the keyboard trail), or they stay `incomplete`. The floor passes only when nothing failed and nothing is incomplete. A manual check marked `pass` whose evidence file doesn't exist is recorded as `incomplete`. A committed lint baseline only says what the debt was, never that the tree passes, so a product whose floor reads a baseline has lint `incomplete` until it has a lint command the floor can run, and its experiments can't reach KEEP. Say so to the owner rather than counting a baseline as a pass. An incomplete floor goes to the owner named under **Not done** ([confidence.md](confidence.md)).
 
 ## What it checks
 
@@ -19,7 +21,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/floor.mjs" <id>
 
 These are the rules a change must leave true. Where the repo's `DESIGN.md` is stricter, the repo wins.
 
-- **Two levels, one direction.** Primitives know nothing about the product. Patterns and composites are built from them. Imports go down only. A component moves down to the primitives once a second screen needs it.
+- **Layers, one direction.** Tokens, then primitives, then patterns, then regions (the shell, rails, panels), then the one signature component. Tokens and primitives know nothing about the product. Each layer is built only from the layers below it, and imports go down only. A part moves down a layer once a second screen needs it. Third-party UI libraries enter at the primitive or pattern layer, wrapped once with typed props, and routes never import them directly. Data, state and motion run under every layer. The layers and how to trace a problem to one are in [problem-first.md](problem-first.md).
 - **className places, props restyle.** On a primitive, `className` handles placement only (margin, size, position, grid or flex placement). Anything that changes how it looks is a typed prop with a closed set of values.
 - **Raw tokens, semantic tokens.** Raw tokens hold values (`gray-1` to `gray-12`). Semantic tokens say when to use them (`text-muted`). Components use semantic tokens only. No raw colours, and no arbitrary lengths where the scale has a step.
 - **Rules name the mistake and the fix.** Write "Not X, use Y", with any exceptions. Never "avoid" or "prefer".

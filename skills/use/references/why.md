@@ -52,6 +52,18 @@ Splitting design across many skills (a router, a verdict keeper with no loop, to
 
 What `use` does: one skill owns the whole loop, from situation to verdict, and loads only the reference the current step needs.
 
+## 9. Judging the details before the frame, and assuming what leads
+
+A review that opens with a list of defects (a chip's state, a date format, two names for one thing) can be right about every item and still miss what the screen as a whole argues for. And a direction can be beautifully composed around the wrong lead: the capability the current screen happens to emphasise isn't necessarily the one the product is betting on.
+
+What `use` does: load the product's own history first (`context.mjs`), read the whole frame before any label, ask which capability deserves to lead before drawing anything, and vary that decision across directions while it's open. Learned 2026-12 on a "Start a project" screen, where both directions demoted the agent handoff the owner wanted in front.
+
+## 10. Silent gaps
+
+A gate nobody can pass gets ignored, a step that can't run gets skipped, a verdict that wasn't logged never counts, and none of it shows. On one product, none of 16 blind reads passed while the owner accepted directions, 22 of 23 verdicts never reached the ledger, and readiness never ended.
+
+What `use` does: every claim carries a confidence, only high confidence is acted on, and everything else, every skipped step included, goes back to the owner by name ([confidence.md](confidence.md)).
+
 ## What got accepted, in one list
 
 - A real reference the owner could open: a live site, a crafted tool, a gallery of real apps.

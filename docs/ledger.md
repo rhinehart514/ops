@@ -16,7 +16,7 @@ $OPS_HOME/
   reports/<date>/INBOX.md       the one inbox (WEEK.md, week.json, GEO.md, AAO.md, CRO.md, PLG.md,
                                 RET.md, MON.md, OUT.md, USE.md, PRD.md alongside when a skill runs on its own)
   taste/                        optional, private: your own taste model for use (taste.md, voice.md,
-                                references.md, predictions.log); without it use's default applies
+                                references.md, predictions.log, reactions.md); without it use's default applies
   .env                          optional keys, e.g. GOOGLE_GENERATIVE_AI_API_KEY (never commit it)
   google.json                   optional Google credential for GA4 (or OPS_GOOGLE_CREDENTIALS)
 ```
@@ -264,7 +264,9 @@ Each block's full field list is in its skill's `SKILL.md` under "Ledger block". 
   "situation": { "who": "an owner of one to five bookstores", "how_often": "weekly, before the distributor's cutoff", "stakes": "a bestseller out of stock for a week, or money tied up in titles that don't move",
                  "job": "approve this week's reorder", "mental_model": "a list of titles running low, by section, with how many to order" },
   "core_screens": [ { "id": "reorder-list", "path": "/l/demo", "job": "approve this week's reorder",
-                      "intent": "see which titles are running low and approve the order", "first_action": "approve the order", "focus_names": "approve" } ],
+                      "intent": "see which titles are running low and approve the order", "first_action": "approve the order", "focus_names": "approve",
+                      "who_does_job": "person", "lead_capability": "approving the week's order in one pass",
+                      "alternatives": ["editing quantities title by title"], "lead_evidence": "verdict 2026-12-08", "lead_unresolved": false } ],
   "floor": { "lint": { "kind": "eslint", "cwd": ".", "cmd": "pnpm exec eslint -f json src" },
              "index": { "file": "COMPONENTS.md", "dirs": ["src/components/ui", "src/components/patterns"] } },
   "peers": [], "shown": [], "predictions": [],
@@ -274,7 +276,7 @@ Each block's full field list is in its skill's `SKILL.md` under "Ledger block". 
 }
 ```
 
-`repo.path` falls back to the project's `path` in `projects.json`. The verdict log lives in the product's repo, one entry per reaction, headed `## <date> · <screen> · accept | reject | mixed | direction`, optionally followed by `· sketch` or `· material` for whether the owner reacted to a sketch or a built screen, with the owner's words on a `>` line. `scores` points at the latest `eval-use` run. Material runs write `use-spec`, `use-crops` and `use-blind` files under `presence/<id>/`. `use` reads it and never writes a verdict the owner didn't give. Your own taste model, if you keep one, is in `$OPS_HOME/taste/` and replaces the skill's default file by file.
+`repo.path` falls back to the project's `path` in `projects.json`. The verdict log lives in the product's repo, one entry per reaction, headed `## <date> · <screen> · accept | reject | mixed | direction`, optionally followed by `· sketch` or `· material` for whether the owner reacted to a sketch or a built screen, with the owner's words on a `>` line. `scores` points at the latest `eval-use` run. Material runs write `use-spec`, `use-crops` and `use-blind` files under `presence/<id>/`. `use` reads it and never writes a verdict the owner didn't give. Your own taste model, if you keep one, is in `$OPS_HOME/taste/` and replaces the skill's default file by file; `reactions.md` there is compiled from the verdict logs by `taste.mjs` and replaces nothing. The screen fields `who_does_job`, `lead_capability`, `alternatives`, `lead_evidence` and `lead_unresolved` are optional; the cold read and blind read report priority as `incomplete` without them. In a shared checkout a new verdict waits in `presence/<id>/use-verdicts-pending.md` until someone copies it into the repo log. `use` run files also include `use-context`, `use-compose` and `use-move` (with PNG folders), and checks report `pass | fail | incomplete | n/a`.
 
 `prd`:
 

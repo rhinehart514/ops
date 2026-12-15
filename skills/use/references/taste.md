@@ -2,6 +2,8 @@
 
 This is the taste `use` judges and proposes with when you haven't given it your own. It was distilled from one designer's accept and reject history. Your own model, when you have one, replaces it ([predict.md](predict.md)).
 
+Three kinds of guidance live in this skill, and only one of them is taste. **Correctness** (accessibility, legibility, clipping, recovery, reliable interaction) is the floor, and it holds for every product ([floor.md](floor.md)). **Composition** (hierarchy, grouping, alignment, rhythm, weight that means something) is craft, and holds unless a dated reaction says otherwise ([craft/layout.md](craft/layout.md)). **Taste** (monochrome, imagery, type choices, mystery, hairlines, a specific treatment) is this file, and it's replaced by your own model and the product's verdicts where they speak. When another reference names a stylistic default, it's this file's default, and the taste in effect wins.
+
 Read it as judgment, not rules. Each principle says the situation it fits and why it holds there. A principle applied outside its situation produces the generic screen it was meant to prevent. When two principles pull against each other, the section [Contradictions](#contradictions-and-when-each-side-applies) says which side wins where. That's where most of the judgment lives.
 
 ## The core
@@ -86,7 +88,7 @@ A good screen looks like a small, serious team built it for one job: technical, 
 
 ### 12. An agent does the work; the person supervises
 
-- **Applies to:** chat with an agent, and any screen an agent edits.
+- **Applies to:** chat with an agent, and any screen an agent edits. For the person's own agent outside the product (a prompt handed off, a link that comes back), see #22.
 - **Judgment:** the person's message sits in a soft block. The agent's steps run on a thin rail, collapsed by default. A change shows as one row with what changed and inline Undo and Keep. The agent updates the work itself; the person shouldn't have to copy results into place. When the agent changes something on screen, the person sees it happen there.
 - **Why:** a thread with a header on every message, boxes inside boxes and the same run repeated is clutter that hides what changed. The person cares about the change and the decision, not the transcript.
 
@@ -132,6 +134,27 @@ A good screen looks like a small, serious team built it for one job: technical, 
 - **Judgment:** a direction is shown, never described: the real screen now, a real outside reference captured today, and the move rendered in the product's own fonts, colours, icons and real data, on desktop and a phone. A grey wireframe doesn't count. Two or three options when the direction is open, one finished thing when it's set.
 - **Why:** nobody can decide on a description, and a rough sketch in someone else's look makes a good idea look bad (learned 2026-12).
 
+### 20. One way in to one job
+
+- **Applies to:** any screen where several paths do the same job (type it, paste a repo, import, hand it to an agent, paste a link back).
+- **Judgment:** to the person, five ways to start a project are one decision, not five features. One way leads as the biggest thing on the page; the others are folded into it as quiet alternatives, each reachable, none competing. A backup path that outweighs the main one argues for the wrong thing.
+- **Why:** every door the eye has to stop at is another decision before the first move. The capabilities stay; the choosing goes.
+- **Learned (2026-12):** a "Start a project" screen offered typing, a GitHub repo in the same box, a prompt for your agent as a five-line mono block, paste-the-link and import-from-GitHub. The agent block was the largest thing on screen while labelled "Or".
+
+### 21. Wow can be the structure itself
+
+- **Applies to:** choosing between directions, and "hold as much as possible, simple and coherent".
+- **Judgment:** the most memorable thing on a page doesn't have to be an image or a big number. It can be the structure that carries everything: the person's own sentence as the headline, the city's month as a line you can see, a board everyone on the project shares. One structure that absorbs the parts beats a stack of sections, and it holds more while asking less.
+- **Why:** a stack of bands at equal width reads as a form, however tidy. A structure nobody expected for this job is what gets screenshotted, and it's simpler, because there's one thing to understand.
+- **Check:** delete every section header. Does the page still read as one thing?
+
+### 22. The person's own agent is a first-class way in
+
+- **Applies to:** prompts handed to the person's agent, share and import links, keys and commands ([craft/handoff.md](craft/handoff.md)).
+- **Judgment:** when the product can start from work that already exists through an agent the person already uses, that handoff can be the hero, not a footnote under a form. The person reads a verb and a promise; the machine text stays whole behind one control. Whether it leads is decided in the situation, and when it's unsettled, directions vary it.
+- **Why:** it's the thing older products can't do, and hiding it behind "Or" makes the product look like every other form.
+- **Learned (2026-12):** the owner said the agent handoff is the focus of "Start a project", after two directions had both demoted it to a link.
+
 ### Small calls
 
 - Type: a precise sans for display and UI. A serif statement reads as editorial and rarely fits a tool.
@@ -156,9 +179,9 @@ These are pairs that both hold. Each one needs the situation to decide.
 
 ## Questions before showing anything
 
-1. If I deleted every sentence, would the screen still show what this does?
+1. If I deleted every sentence, would the screen still show what this does? (Text another system reads, like a prompt for an agent, isn't a sentence for the person.)
 2. Could this belong to any other product?
 3. Did I hand-build something a real library or reference already does better?
-4. Is the biggest thing on the page the answer to the visitor's main question?
+4. Is the biggest thing on the page the answer to the visitor's main question, and is it the capability that should lead?
 5. Would a stranger want to be on this page, or want one of their own?
 6. Is there one moment someone would screenshot?

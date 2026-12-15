@@ -1,10 +1,10 @@
-# Step 3: the best peers, live
+# The best peers, live
 
 A direction grounded in a real product the owner can look at gets accepted far more often than one built from a remembered idea of "clean". That second kind is where generic screens come from.
 
 ## Pick them, from three pools
 
-Build a set of three to five:
+How many, and how fresh, depends on the mode: three to five for a screen you're building, opened that day; two or three per core job for the readiness baseline, opened within the month; for a direction shown in conversation, a peer in `use.peers` opened within the month counts, with its date. Say which you used. Build the set from three pools:
 
 1. **The owner's references**, from their taste model (`references.md`) and the verdict log. These are already accepted, so start here, and read what each was for (a canvas an agent edits live, an issue view's composition, never a product's skin).
 2. **Close neighbours nobody has named yet.** Teams making work in the same aesthetic family as those references: the same geometry, density, restraint and seriousness about craft. Look where that work collects (Mobbin, 21st.dev, Godly, Land-book, Awwwards' site of the day, the changelogs of tools the owner already uses), then confirm each one live. At least one peer per run comes from here. This is how the set grows past what the owner already knows.
@@ -12,11 +12,13 @@ Build a set of three to five:
 
 A peer earns a place by doing the job for a similar person, or by sharing the aesthetic family, and ideally both. A famous product that does neither doesn't count.
 
+Look for the mechanism, not the category: the strongest example of the design question in hand (how a handoff shows its round trip, how a list holds a thousand rows), wherever it lives. When the product's own capability has no adequate precedent, don't force one (a novel agent handoff isn't a chat or a sign-up form): derive the composition from the work itself, say that no peer fits, and explain the invention. That's low confidence until the owner reacts ([confidence.md](confidence.md)).
+
 Useful places to start, by kind of screen (each one a candidate, never a template): Linear for records with properties beside them and list precision; pen.dev for a canvas an agent edits live with an inspector beside it; Luma for a public page people share and want to be on; 21st.dev for crafted components and agent timelines; Mobbin for how shipped apps handle the same flow.
 
 ## Look at them live
 
-- Open each one in your own browser that day, signed out, on desktop and phone. Do the same job there that you did in step 2.
+- Open each one in your own browser that day, signed out, on desktop and phone. Do the same job there that you did in the first read.
 - Write down three things separately. **Layout:** the regions and their sizes, what's fixed and what scrolls, where the primary action sits, how many columns, what happens at phone width. **Composition:** what's biggest and why, the order things come in, how space groups things, where imagery sits and how much of the first screen it takes, what's left out. **Components:** the specific parts doing the work (the row, the record panel, the filter, the empty state), how they're built, and whether a real source exists for them.
 - Run `material.mjs spec` on each peer for the numbers behind its composition, and `crops` for the parts you'll take ([material.md](material.md)).
 - Mobbin, 21st.dev and similar galleries are a way to find candidates. Confirm each candidate on the live product before you lean on it, and say when you couldn't.

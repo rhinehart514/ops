@@ -1,6 +1,6 @@
 # Craft: what reads as generic
 
-Load this as the last look before the blind read, after you've written the judgment and built the thing. Never design from it. Avoid-lists only remove things, and a screen made only by removing things is generic ([../why.md](../why.md) #3). Each tell is paired with what tends to be accepted instead, so you replace something rather than just delete it. Don't grow this list: a new lesson becomes a case ([../cases.md](../cases.md)).
+Load this as the last look before the blind read, after you've written the judgment and built the thing. Never design from it. Avoid-lists only remove things, and a screen made only by removing things is generic ([../why.md](../why.md) #3). Each tell is paired with what tends to be accepted instead, so you replace something rather than just delete it. The "do instead" column is the default taste ([../taste.md](../taste.md)): where your own taste model or the product's verdicts say otherwise, they win. The question behind each tell holds either way. Don't grow this list: a new lesson becomes a case ([../cases.md](../cases.md)).
 
 ## On the screen
 

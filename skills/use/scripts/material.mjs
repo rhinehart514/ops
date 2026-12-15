@@ -31,9 +31,9 @@ import { mkdtempSync, copyFileSync, rmSync, realpathSync, existsSync, mkdirSync,
 import { tmpdir } from "node:os";
 import { join, extname, resolve, basename } from "node:path";
 import { execFileSync } from "node:child_process";
-import { args, stop, runPath, today, home, marked } from "../../../lib/ops.mjs";
+import { args, stop, runPath, today, home, marked, ledgerPath } from "../../../lib/ops.mjs";
 import { openBrowser, DEVICES } from "../../../lib/browser.mjs";
-import { run, PREPARE, hiDpi, shootClip } from "./uselib.mjs";
+import { run, PREPARE, hiDpi, shootClip, useBlock, repoOf, verdicts, verdictLogText, blindCalibration, ledgerScreen, overall } from "./uselib.mjs";
 
 const { id, flag, positional } = args();
 const mode = positional[1];
@@ -46,12 +46,14 @@ const writeJson = (f, o) => { writeFileSync(f, JSON.stringify(o, null, 2) + "\n"
 
 // Load a page in a fresh cold browser, hide banners and dev overlays, hand the browser to fn.
 // Our own public origin gets the family's ops-check marker so funnels can drop the load; peers don't.
-async function withPage(url, device, fn, { ours = false } = {}) {
+// `arrival` runs before anything is hidden: the page as a first visit sees it, consent banner and all.
+async function withPage(url, device, fn, { ours = false, arrival = null } = {}) {
   if (!DEVICES[device]) stop(`unknown device ${device} (desktop or phone)`);
   const b = await openBrowser({ device });
   try {
     const nav = await b.goto(ours && !local(url) ? marked(url) : url, { settleMs: SETTLE });
     if (!nav.ok) throw new Error(`did not load: ${nav.error ?? "no response"}`);
+    if (arrival) await arrival(b);
     await b.eval(PREPARE);
     return await fn(b);
   } finally { b.stop(); }
@@ -134,7 +136,12 @@ const SPEC = () => {
   }
   const blocks = all.filter((el) => { const r = el.getBoundingClientRect(); return first(el) && r.width > innerWidth * 0.15 && r.width < innerWidth * 0.7 && r.height > 80; });
   const outer = blocks.filter((el) => !blocks.some((o) => o !== el && o.contains(el)));
-  const columns = new Set(outer.map((el) => Math.round(el.getBoundingClientRect().left / 24))).size;
+  // Columns: distinct left edges only among blocks that cross the same horizontal line (a band), the
+  // most in any band on the first screen. Stacked blocks with different insets don't count as columns,
+  // and a full-height rail beside two stacked blocks counts as two columns, not three.
+  const boxesOf = outer.map((el) => el.getBoundingClientRect());
+  let columns = 0;
+  for (let y = 0; y < innerHeight; y += 12) columns = Math.max(columns, new Set(boxesOf.filter((r) => r.top <= y && r.bottom > y).map((r) => Math.round(r.left / 24))).size);
   // Layout: the fixed or sticky regions (bars, rails, panels), where the primary action sits,
   // the top-level regions of the first screen as x% and width%, and how long the page runs.
   const fixed = all.filter((el) => { const p = getComputedStyle(el).position; if (p !== "fixed" && p !== "sticky") return false; const r = el.getBoundingClientRect(); return r.width * r.height > innerWidth * 40; })
@@ -150,15 +157,36 @@ const SPEC = () => {
       const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; const t = (x.el.innerText || "").trim();
       return Math.abs(lum(x.bg) - lum(pg)) > 60 && t.length > 1 && t.length < 32 && !t.includes("\n") && x.r.height >= 28 && x.r.height <= 72; })
     .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0];
-  const solidBtn = pickSolid(outside) ?? pickSolid(cands);
-  const primary = solidBtn ? { label: (solidBtn.el.innerText || solidBtn.el.getAttribute("aria-label") || "").trim().slice(0, 40), x_pct: Math.round(((solidBtn.r.left + solidBtn.r.width / 2) / innerWidth) * 100), y_pct: Math.round(((solidBtn.r.top + solidBtn.r.height / 2) / innerHeight) * 100) } : null;
-  const regions = all.filter((el) => { const r = el.getBoundingClientRect(); return first(el) && r.width > innerWidth * 0.12 && r.height > innerHeight * 0.25; })
-    .filter((el, i, a) => { const r = el.getBoundingClientRect(); return !a.some((o) => o !== el && o.contains(el) && o.getBoundingClientRect().width < innerWidth * 0.98); })
-    .map((el) => { const r = el.getBoundingClientRect(); return `${Math.round((r.left / innerWidth) * 100)}%+${Math.round((r.width / innerWidth) * 100)}%`; })
-    .filter((v, i, a) => a.indexOf(v) === i).slice(0, 8);
+  void pickSolid; void outside; // the old single pick, kept for reference; primary_action now aliases the list below
+  // Every filled or saturated control on the first screen, biggest first, each with where it sits
+  // (main, nav, header, footer, aside, dialog). Which one is the primary action is a judgement for the
+  // reader: a footer email button can be the biggest fill on a short page.
+  const pgBg = rgb(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255 };
+  const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  const whereOf = (el) => el.closest("[role=dialog],[aria-modal=true]") ? "dialog" : el.closest("footer,[role=contentinfo]") ? "footer" : el.closest("nav,[role=navigation]") ? "nav"
+    : el.closest("header,[role=banner]") ? "header" : el.closest("aside,[role=complementary]") ? "aside" : "main";
+  const prominent = cands.map((el) => ({ el, r: el.getBoundingClientRect(), cs: getComputedStyle(el) }))
+    .filter((x) => x.r.height >= 20 && x.r.height <= 120 && x.r.width >= 24)
+    .map((x) => { const bg = rgb(x.cs.backgroundColor); const filled = !!bg && bg.a > 0.5 && Math.abs(lum(bg) - lum(pgBg)) > 60; const saturated = sat(x.cs.backgroundColor) > 0.35 && !!bg && bg.a > 0.5; return { ...x, bg, filled, saturated }; })
+    .filter((x) => x.filled || x.saturated)
+    .filter((x, i, a) => !a.some((o, j) => j !== i && o.el.contains(x.el) && o.el !== x.el))
+    .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)
+    .slice(0, 12)
+    .map((x) => ({ label: (x.el.innerText || x.el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 40), where: whereOf(x.el), fill: hex(x.cs.backgroundColor), filled: x.filled, saturated: x.saturated,
+      area_px: Math.round(x.r.width * x.r.height), x_pct: Math.round(((x.r.left + x.r.width / 2) / innerWidth) * 100), y_pct: Math.round(((x.r.top + x.r.height / 2) / innerHeight) * 100) }));
+  // primary_action (deprecated): the biggest filled control in the main region, else the biggest anywhere.
+  // A footer's sign-up button can be the biggest on the page; old readers of this key mean the main one.
+  const pick = prominent.find((c) => c.where === "main") ?? prominent[0];
+  const primary = pick ? { label: pick.label, x_pct: pick.x_pct, y_pct: pick.y_pct, where: pick.where, deprecated: "biggest filled control in main (else anywhere); read prominent_filled_controls and its `where`" } : null;
+  const regionEls = all.filter((el) => { const r = el.getBoundingClientRect(); return first(el) && r.width > innerWidth * 0.12 && r.height > innerHeight * 0.25; })
+    .filter((el, i, a) => { const r = el.getBoundingClientRect(); return !a.some((o) => o !== el && o.contains(el) && o.getBoundingClientRect().width < innerWidth * 0.98); });
+  const regionBoxes = regionEls.map((el) => { const r = el.getBoundingClientRect(); return { x_pct: Math.round((r.left / innerWidth) * 100), y_pct: Math.round((r.top / innerHeight) * 100), w_pct: Math.round((r.width / innerWidth) * 100), h_pct: Math.round((r.height / innerHeight) * 100) }; })
+    .filter((v, i, a) => a.findIndex((o) => o.x_pct === v.x_pct && o.y_pct === v.y_pct && o.w_pct === v.w_pct && o.h_pct === v.h_pct) === i).slice(0, 12);
+  // regions_first_screen (deprecated): x%+width% strings only. Read regions_first_screen_boxes (x, y, width, height).
+  const regions = regionBoxes.map((b) => `${b.x_pct}%+${b.w_pct}%`).filter((v, i, a) => a.indexOf(v) === i).slice(0, 8);
   const count = (m) => Object.keys(m).length;
   return {
-    fixed_regions: fixed, primary_action: primary, regions_first_screen: regions,
+    fixed_regions: fixed, primary_action: primary, prominent_filled_controls: prominent, regions_first_screen: regions, regions_first_screen_boxes: regionBoxes,
     page_screens: Math.round((document.documentElement.scrollHeight / innerHeight) * 10) / 10,
     text_span_first_screen: tr > 0 ? Math.round(tr - tl) : null, columns_first_screen: columns, largest_type_px: Math.round(bigType),
     url: location.href, title: document.title,
@@ -172,42 +200,58 @@ const SPEC = () => {
   };
 };
 
-// Where ours is off from the peers, in plain words with numbers. Facts, not a score.
+// Where ours differs from the peers, in plain words with numbers: differences, never which way is better.
 function compare(ours, peers) {
   const med = (xs) => { const s = xs.filter((x) => x != null).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
   const notes = [];
-  const say = (key, what, worse) => {
+  const say = (key, what) => {
     const p = med(peers.map((x) => x[key])), o = ours[key];
     if (p == null || o == null) return;
-    const off = worse === "more" ? o > p * 1.35 && o - p >= 2 : o < p * 0.65 && p - o >= 2;
-    if (off) notes.push(`${what}: ours ${o}, peers ${p}`);
+    if ((o > p * 1.35 && o - p >= 2) || (o < p * 0.65 && p - o >= 2)) notes.push(`${what}: ours ${o}, peers ${p}`);
   };
-  say("font_sizes", "Distinct font sizes (a loose type ladder reads as unfinished)", "more");
-  say("text_colors", "Distinct text colours", "more");
-  say("surfaces", "Distinct surface colours", "more");
-  say("radius_values", "Distinct corner radii", "more");
-  say("shadow_values", "Distinct shadows", "more");
-  say("gap_values", "Distinct gaps (spacing rhythm)", "more");
-  say("padding_values", "Distinct paddings (spacing rhythm)", "more");
-  say("boxes", "Boxed containers (border, shadow or filled card)", "more");
-  say("box_nesting", "Deepest box inside a box", "more");
-  say("hairlines", "Hairline rules", "more");
-  say("words_first_screen", "Words on the first screen", "more");
-  say("image_share_first_screen", "Share of the first screen that's imagery, %", "less");
-  say("largest_type_px", "Biggest type on the first screen, px (headline ambition)", "less");
-  say("columns_first_screen", "Columns the first screen's blocks fall into", "more");
-  say("page_screens", "Page length, in screens", "more");
+  say("font_sizes", "Distinct font sizes");
+  say("text_colors", "Distinct text colours");
+  say("surfaces", "Distinct surface colours");
+  say("radius_values", "Distinct corner radii");
+  say("shadow_values", "Distinct shadows");
+  say("gap_values", "Distinct gaps");
+  say("padding_values", "Distinct paddings");
+  say("boxes", "Boxed containers (border, shadow or filled card)");
+  say("box_nesting", "Deepest box inside a box");
+  say("hairlines", "Hairline rules");
+  say("words_first_screen", "Words on the first screen");
+  say("image_share_first_screen", "Share of the first screen that's imagery, %");
+  say("largest_type_px", "Biggest type on the first screen, px");
+  say("columns_first_screen", "Columns side by side on the first screen");
+  say("page_screens", "Page length, in screens");
   const fx = (x) => (x.fixed_regions ?? []).length;
-  if (fx(ours) > Math.max(...peers.map(fx)) ) notes.push(`Fixed or sticky regions: ours ${fx(ours)} (${ours.fixed_regions.join(", ")}), peers at most ${Math.max(...peers.map(fx))}`);
-  if (!ours.primary_action && peers.some((p) => p.primary_action)) notes.push(`No filled primary action on our first screen; peers have one (${peers.filter((p) => p.primary_action).map((p) => `"${p.primary_action.label}"`).join(", ")})`);
-  if ((ours.accents?.length ?? 0) > Math.max(...peers.map((p) => p.accents?.length ?? 0), 1)) notes.push(`Saturated colours in use: ours ${ours.accents.length} (${ours.accents.map((a) => a[0]).join(", ")}), peers at most ${Math.max(...peers.map((p) => p.accents?.length ?? 0))}`);
-  if (ours.type_ladder.some(([k]) => / UPPER/.test(k)) && !peers.some((p) => p.type_ladder.some(([k]) => / UPPER/.test(k)))) notes.push("Ours sets text in uppercase; no peer does");
+  const pfx = Math.max(...peers.map(fx));
+  if (fx(ours) !== pfx) notes.push(`Fixed or sticky regions: ours ${fx(ours)}${fx(ours) ? ` (${ours.fixed_regions.join(", ")})` : ""}, peers at most ${pfx}`);
+  const pc = (x) => (x.prominent_filled_controls ?? []).filter((c) => c.where === "main");
+  const desc = (x) => pc(x).slice(0, 2).map((c) => `"${c.label}"`).join(", ");
+  if (!!pc(ours).length !== peers.some((p) => pc(p).length)) notes.push(`Filled controls in the main area of the first screen: ours ${pc(ours).length ? desc(ours) : "none"}; peers ${peers.map((p) => (pc(p).length ? desc(p) : "none")).join(" / ")}`);
+  const ac = (x) => x.accents?.length ?? 0;
+  if (ac(ours) !== Math.max(...peers.map(ac))) notes.push(`Saturated colours in use: ours ${ac(ours)}${ac(ours) ? ` (${ours.accents.map((a) => a[0]).join(", ")})` : ""}, peers at most ${Math.max(...peers.map(ac))}`);
+  const up = (x) => (x.type_ladder ?? []).some(([k]) => / UPPER/.test(k));
+  if (up(ours) !== peers.some(up)) notes.push(up(ours) ? "Ours sets text in uppercase; no peer does" : "A peer sets text in uppercase; ours doesn't");
   return notes;
+}
+
+// The measurements in one block, for a run with no peers (and as the first lines of any run).
+function summary(s) {
+  const c = (s.prominent_filled_controls ?? []).slice(0, 4).map((x) => `"${x.label}" (${x.where}, ${x.area_px}px²)`).join(", ") || "none";
+  return [`type: ${s.font_sizes} sizes, ${s.text_colors} text colours, biggest ${s.largest_type_px}px; families ${s.families.map((f) => f[0]).join(", ")}`,
+    `surfaces ${s.surfaces}, radii ${s.radius_values}, shadows ${s.shadow_values}, gaps ${s.gap_values}, paddings ${s.padding_values}`,
+    `boxes ${s.boxes} (nest ${s.box_nesting}), hairlines ${s.hairlines}`,
+    `first screen: ${s.words_first_screen} words, ${s.image_share_first_screen}% imagery, ${s.columns_first_screen} columns side by side; page ${s.page_screens} screens`,
+    `fixed regions: ${s.fixed_regions.join(", ") || "none"}`,
+    `regions (x,y,w,h %): ${(s.regions_first_screen_boxes ?? []).map((b) => `${b.x_pct},${b.y_pct},${b.w_pct},${b.h_pct}`).join("  ") || "none"}`,
+    `filled controls, biggest first: ${c}`];
 }
 
 if (mode === "spec") {
   const ours = flag("ours"), peers = list(flag("peers")), device = String(flag("device", "desktop"));
-  if (!ours || !peers.length) stop("spec needs --ours=<url> --peers=<url>[,<url>]");
+  if (!ours || ours === true) stop("spec needs --ours=<url> [--peers=<url>[,<url>]]");
   const specs = [];
   for (const [who, url] of [["ours", ours], ...peers.map((u) => ["peer", u])]) {
     const s = await withPage(url, device, (b) => b.eval(SPEC.toString()).then((v) => v ?? { url, error: "could not read the page" }), { ours: who === "ours" }).catch((e) => ({ url, error: String(e.message).slice(0, 200) }));
@@ -216,8 +260,14 @@ if (mode === "spec") {
   }
   const o = specs[0], ps = specs.slice(1).filter((s) => !s.error);
   const notes = o.error || !ps.length ? [] : compare(o, ps);
-  const f = writeJson(runPath(id, "use", "spec"), { id, date: today(), device, note: "Measurements, not a score. Each note is a place to look, then decide with the crops beside each other.", notes, specs });
-  console.log(notes.length ? `Where ours is off:\n  - ${notes.join("\n  - ")}` : "No measured gap against the peers. Material still has to pass the blind read.");
+  const compared = !o.error && ps.length > 0;
+  const status = o.error ? "incomplete" : peers.length && !ps.length ? "incomplete" : compared ? "pass" : "n/a";
+  const why = o.error ? `ours didn't load: ${o.error}` : !peers.length ? "no peers given: nothing compared" : !ps.length ? "no peer loaded: nothing compared" : null;
+  const f = writeJson(runPath(id, "use", "spec"), { id, date: today(), device, status, compared, peers_given: peers.length, peers_loaded: ps.length, reason: why,
+    note: "Measurements, not a score. Each note is a difference, not a verdict: a place to look, then decide with the crops beside each other. status says whether the measuring and comparing ran (pass), had nothing to compare (n/a) or couldn't run (incomplete).", notes, specs });
+  if (!o.error) console.log(`Ours (${o.url}):\n  ${summary(o).join("\n  ")}`);
+  if (why) console.log(why);
+  else console.log(notes.length ? `Where ours differs from the peers (differences, not verdicts):\n  - ${notes.join("\n  - ")}` : "No measured difference from the peers. Material still has to pass the blind read.");
   console.log(`wrote ${f}`);
 }
 
@@ -259,6 +309,8 @@ if (mode === "crops") {
   const shots = {};
   for (const [who, url] of sites) {
     shots[who] = { url, parts: {} };
+    // Ours only: one arrival shot as a first visit sees it, consent banner visible. Never used in the pairs.
+    const arrival = who === "ours" ? async (b) => { const out = join(dir, "arrival-ours-with-banner.jpg"); if (await b.screenshot(out) && existsSync(out)) { shots[who].arrival_with_banner = out; shots[who].arrival_note = "first screen as a first visit sees it, consent banner visible (the comparison shots hide it); not used in the blind pairs"; } } : null;
     await withPage(url, device, async (b) => {
       const sharp = await hiDpi(b, device, 2);
       const d = DEVICES[device];
@@ -283,14 +335,14 @@ if (mode === "crops") {
         const out = join(dir, `${name}-${who}.png`);
         if (await shootClip(b, out, clip)) shots[who].parts[name] = out;
       }
-    }, { ours: who === "ours" }).catch((e) => { shots[who].error = String(e.message).slice(0, 200); });
+    }, { ours: who === "ours", arrival }).catch((e) => { shots[who].error = String(e.message).slice(0, 200); });
     process.stderr.write(`${who.padEnd(6)} ${url}  ${Object.keys(shots[who].parts).join(", ") || shots[who].error || "nothing found"}${shots[who].note ? ` (${shots[who].note})` : ""}\n`);
   }
   // Pairs for the blind read: each part ours has, against each peer that has it too.
   const pairs = [];
   for (const [name, o] of Object.entries(shots.ours?.parts ?? {})) for (const [who, s] of Object.entries(shots)) if (who !== "ours" && s.parts[name]) pairs.push({ part: name, ours: o, peer: s.parts[name], peer_url: s.url });
   writeJson(file, { id, date: today(), device, note: "Open every crop before a blind read: a picker can grab the wrong element. Replace a bad one with --select=name:css.", shots, pairs });
-  console.log(`${pairs.length} pairs ready for the blind read\nwrote ${file}\ncrops in ${dir}`);
+  console.log(`${pairs.length} pairs ready for the blind read\nwrote ${file}\ncrops in ${dir}${shots.ours?.arrival_with_banner ? `\narrival shot, banner visible: ${shots.ours.arrival_with_banner}` : ""}`);
 }
 
 // ---------- blind: which is the shipped product? ----------
@@ -306,6 +358,46 @@ if (mode === "blind") {
   try { execFileSync("claude", ["--version"], { stdio: "ignore", timeout: 20000 }); } catch { stop("not configured: the claude CLI isn't installed or signed in; the blind read uses it", 0); }
   const SYSTEM = "You are a senior product designer judging craft, reading as the person the product is for. You know nothing about either product beyond the images. Look only at the image files in the current folder. Be concrete and brief.";
   const fence = (t) => { try { return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { return null; } };
+  // The ledger screen this run belongs to (--ledger-screen, else the --screen id or its prefix), for lead_capability,
+  // and the gate's calibration from earlier blind runs and the owner's material accepts. Both need the ledger.
+  const U = existsSync(ledgerPath(id)) ? useBlock(id) : null;
+  const ls = U ? (flag("ledger-screen") ? (U.core_screens ?? []).find((x) => x.id === flag("ledger-screen")) ?? null : ledgerScreen(U, screen)) : null;
+  const lead = ls?.lead_capability ?? null;
+  const calibration = U ? blindCalibration(id, U, verdicts(verdictLogText(repoOf(id, U), id))) : { gate: "unknown", meaning: "no ledger: the gate's calibration can't be read" };
+  // One reader call in a fresh folder holding only `files`; a read outside the folder fails the call.
+  async function isolated(files, prompt, system, m = model, tools = true) {
+    const cwd = mkdtempSync(join(tmpdir(), "use-blind-c-"));
+    for (const [src, name] of files) copyFileSync(src, join(cwd, name));
+    const r = await run("claude", ["-p", prompt, "--model", m, "--tools", tools ? "Read" : "", ...(tools ? ["--allowedTools", "Read"] : []), "--strict-mcp-config", "--setting-sources", "",
+      "--disable-slash-commands", "--no-session-persistence", "--system-prompt", system, "--output-format", "stream-json", "--verbose"], { cwd, timeout: 240000 });
+    const reads = []; let answer = "";
+    for (const line of r.out.split("\n")) {
+      let e; try { e = JSON.parse(line); } catch { continue; }
+      if (e.type === "assistant") for (const c of e.message.content) if (c.type === "tool_use") reads.push(String(c.input?.file_path ?? ""));
+      if (e.type === "result") answer = e.result ?? "";
+    }
+    const real = realpathSync(cwd);
+    const broken = reads.some((x) => x.includes("/") && !x.startsWith(cwd) && !x.startsWith(real));
+    rmSync(cwd, { recursive: true, force: true });
+    return { broken, ans: broken ? null : fence(answer), raw: answer.slice(0, 300) };
+  }
+  const COMP_SYSTEM = "You are a person seeing two products' screens for the first time. You know nothing about either beyond the images. Look only at the image files in the current folder. Answer plainly and briefly.";
+  // Composition, read apart from finish: no shipped-or-draft framing, just what the person sees and in what order.
+  async function composition(a, b, swap) {
+    const fa = `a${extname(a)}`, fb = `b${extname(b)}`;
+    const prompt = `Two whole first screens from two different products are in this folder: ${fa} and ${fb}. Open both. Read each on its own as this person: ${job}.
+For each screen: what did you notice first, second and third; what do you think its main capability is (the main thing it lets you do); what other ways to do the same job do you see on it; and how do its regions relate (what leads, what supports it, what stands apart).
+Answer with only JSON: {"a": {"noticed": ["<first>", "<second>", "<third>"], "main_capability": "<one sentence>", "other_ways": ["<way>", "..."], "regions": "<one or two sentences>"}, "b": {…same keys}}`;
+    const r = await isolated([[a, fa], [b, fb]], prompt, COMP_SYSTEM);
+    const ours = r.ans ? r.ans[swap ? "b" : "a"] ?? null : null, peer = r.ans ? r.ans[swap ? "a" : "b"] ?? null : null;
+    let match = "incomplete", why = lead ? null : "incomplete: no lead_capability written";
+    if (lead && ours?.main_capability) {
+      const j = await isolated([], `A builder meant a screen's main capability to be: "${lead}". A first-time reader, shown only a screenshot, said its main capability is: "${ours.main_capability}". Judge meaning, not wording. "yes" when they are the same capability, "partial" when the reader names part of it or names it second to something else, "no" otherwise. Reply with only JSON: {"match": "yes" | "partial" | "no", "why": "<one sentence>"}`,
+        "You are a strict, literal grader. Reply with JSON only.", "haiku", false);
+      match = ["yes", "partial", "no"].includes(j.ans?.match) ? j.ans.match : "incomplete"; why = j.ans?.why ?? "judge gave no JSON";
+    } else if (lead) why = r.broken ? "reader read outside its folder" : "no composition answer";
+    return { isolation_broken: r.broken, ours, peer, lead_match: match, lead_why: why, raw: r.ans ? undefined : r.raw };
+  }
   const results = [];
   let k = 0;
   for (const pair of pairs) for (let i = 0; i < runs; i++, k++) {
@@ -335,41 +427,83 @@ ${layout ? `Then, still as this person, look at each whole screen for five secon
     rmSync(cwd, { recursive: true, force: true });
     const ans = broken ? null : fence(answer);
     const shippedIsOurs = ans?.shipped ? ((ans.shipped === "a") !== swap) : null;
+    const comp = layout ? await composition(a, b, swap) : null;
     results.push({ part: pair.part, peer_url: pair.peer_url ?? null, run: i + 1, swapped: swap, isolation_broken: broken, ours_taken_as_shipped: shippedIsOurs,
       confidence: ans?.confidence ?? null, tells_against_ours: shippedIsOurs === false ? ans.tells ?? [] : [], tells_against_peer: shippedIsOurs === true ? ans.tells ?? [] : [],
       shipped_does: ans?.shipped_does ?? null, raw: ans ? undefined : answer.slice(0, 300),
-      ours_read: ans ? ans[swap ? "b" : "a"] ?? null : null, peer_read: ans ? ans[swap ? "a" : "b"] ?? null : null });
-    process.stderr.write(`${pair.part.padEnd(10)} run ${i + 1}: ${shippedIsOurs == null ? "no answer" : shippedIsOurs ? "ours taken as shipped" : "peer taken as shipped"}${ans?.confidence ? ` (${ans.confidence})` : ""}\n`);
+      ours_read: ans ? ans[swap ? "b" : "a"] ?? null : null, peer_read: ans ? ans[swap ? "a" : "b"] ?? null : null, layout, composition: comp });
+    process.stderr.write(`${pair.part.padEnd(10)} run ${i + 1}: ${shippedIsOurs == null ? "no answer" : shippedIsOurs ? "ours taken as shipped" : "peer taken as shipped"}${ans?.confidence ? ` (${ans.confidence})` : ""}${comp ? `; composition: main capability "${comp.ours?.main_capability ?? "-"}" vs lead ${comp.lead_match}` : ""}\n`);
   }
   const scored = results.filter((r) => r.ours_taken_as_shipped != null);
   const byPart = {};
   for (const r of scored) { const b = (byPart[r.part] ??= { runs: 0, ours: 0 }); b.runs++; if (r.ours_taken_as_shipped) b.ours++; }
-  const parity = scored.length ? Math.round((scored.filter((r) => r.ours_taken_as_shipped).length / scored.length) * 100) : null;
+  const pct = (xs) => (xs.length ? Math.round((xs.filter((r) => r.ours_taken_as_shipped).length / xs.length) * 100) : null);
+  // parity (deprecated): screen and parts merged. Read parity_screen and parity_parts.
+  const parity = pct(scored);
+  const parityScreen = pct(scored.filter((r) => r.layout)), parityParts = pct(scored.filter((r) => !r.layout));
   const bar = Number(flag("bar", 40));
-  const zero = Object.entries(byPart).filter(([, b]) => b.runs >= 2 && b.ours === 0).map(([p]) => p);
+  // A part that lost every run it was scored in, from one run up.
+  const zero = Object.entries(byPart).filter(([, b]) => b.runs >= 1 && b.ours === 0).map(([p]) => p);
   // Value and flavour, per part, from the reader-as-the-person answers about ours.
   const nothing = (t) => !t || /^\s*nothing\b/i.test(String(t));
   const reads = {};
   for (const r of results) if (r.ours_read) { const b = (reads[r.part] ??= { runs: 0, nothing: 0, generic: 0, does: [], flavour: [], peer_does: [] }); b.runs++; if (nothing(r.ours_read.does_for_me)) b.nothing++; else b.does.push(r.ours_read.does_for_me); if (r.ours_read.generic === true) b.generic++; if (r.ours_read.flavour) b.flavour.push(r.ours_read.flavour); if (r.peer_read?.does_for_me) b.peer_does.push(r.peer_read.does_for_me); }
   const valueGaps = Object.entries(reads).filter(([, b]) => b.nothing * 2 >= b.runs).map(([p]) => p);
   const generic = Object.entries(reads).filter(([, b]) => b.generic * 2 > b.runs).map(([p]) => p);
-  const flavourOk = generic.length * 2 <= Object.keys(reads).length && !generic.includes("screen");
+  const screenParts = [...new Set(results.filter((r) => r.layout).map((r) => r.part))];
+  const flavourOk = generic.length * 2 <= Object.keys(reads).length && !generic.some((p) => screenParts.includes(p));
   // The person's standpoint on the whole screen: easy (the first move helps), simple (few things compete), coherent (nothing contradicts).
   const person = results.filter((r) => r.ours_read && "first_move_helps" in r.ours_read).map((r) => ({ first_move: r.ours_read.first_move, helps: r.ours_read.first_move_helps === true, competing: Number(r.ours_read.competing) || null, contradictions: r.ours_read.contradictions ?? [], peer_competing: Number(r.peer_read?.competing) || null, peer_first_move: r.peer_read?.first_move ?? null }));
-  const easy = !person.length || person.filter((x) => x.helps).length * 2 > person.length;
+  // Without a whole-screen person read, "easy" was never measured: incomplete, not true.
+  const easyStatus = !person.length ? "incomplete" : person.filter((x) => x.helps).length * 2 > person.length ? "pass" : "fail";
+  const easy = easyStatus === "incomplete" ? null : easyStatus === "pass"; // easy (deprecated boolean; null = not measured). Read easy_status.
   const contradictions = [...new Set(person.flatMap((x) => x.contradictions))];
-  const pass = parity != null && parity >= bar && zero.length === 0 && valueGaps.length === 0 && flavourOk && easy;
+  // Composition, apart from finish: what the reader noticed in order, the main capability it saw, against lead_capability.
+  const comps = results.filter((r) => r.composition).map((r) => ({ part: r.part, run: r.run, ...r.composition }));
+  const lm = { yes: 0, partial: 0, no: 0, incomplete: 0 }; for (const c of comps) lm[c.lead_match in lm ? c.lead_match : "incomplete"]++;
+  const lmScored = lm.yes + lm.partial + lm.no;
+  const compStatus = !comps.length ? "incomplete" : !lead ? "incomplete" : !lmScored ? "incomplete" : lm.yes * 2 > lmScored ? "pass" : lm.no * 2 > lmScored ? "fail" : "incomplete";
+  const compReason = !comps.length ? "incomplete: no whole-screen pair, so no composition read" : !lead ? "incomplete: no lead_capability written" : !lmScored ? "incomplete: no composition answer judged" : compStatus === "incomplete" ? "incomplete: mixed reads of the main capability" : null;
+  const compositionOut = { status: compStatus, reason: compReason, lead_capability: lead, ledger_screen: ls?.id ?? null, lead_match: lm, reads: comps };
+  // Each check on its own, then one status: fail if any fail, incomplete if any is incomplete, else pass.
+  const st = (ok, have = true) => (!have ? "incomplete" : ok ? "pass" : "fail");
+  const checks = {
+    parity_screen: parityScreen == null ? "n/a" : st(parityScreen >= bar),
+    parity_parts: parityParts == null ? "n/a" : st(parityParts >= bar),
+    no_part_lost_every_run: st(zero.length === 0, scored.length > 0),
+    value: st(valueGaps.length === 0, Object.keys(reads).length > 0),
+    flavour: st(flavourOk, Object.keys(reads).length > 0),
+    easy: easyStatus,
+    composition: compStatus,
+    answers: scored.length === results.length ? "pass" : "incomplete",
+  };
+  if (!scored.length) { checks.parity_screen = checks.parity_screen === "n/a" ? "incomplete" : checks.parity_screen; }
+  const status = overall(Object.values(checks));
+  const confidence = calibration.gate === "calibrated" ? "medium" : "low";
+  const pass = status === "pass"; // pass (deprecated boolean): true only when status is pass. Read status and confidence.
   const tells = results.flatMap((r) => r.tells_against_ours.map((t) => `${r.part}: ${t}`));
-  const f = writeJson(runPath(id, "use", "blind"), { id, date: today(), screen, job, model, runs, bar, parity, pass, zero_parts: zero, value_gaps: valueGaps, generic_parts: generic, person, easy, contradictions, by_part: byPart, reads, tells, results,
-    note: "Parity is how often a reader with no context took ours for the shipped product. Value: what each part does for the person doing the job (a part that does nothing in half the runs is a gap). Flavour: a part is generic when a reader could drop it into any other product unchanged. Person (whole screen): the first move they'd make and whether it helps, how many things compete, and what contradicts itself or the job. Pass: parity at or above the bar, no part that lost every run, no value gaps, at most half the parts generic and never the screen, and the person's first move helps in most runs. Contradictions are always on the fix list. The tells are the fix list; it never scores taste." });
-  console.log(`${screen} blind read: ours taken as shipped ${parity ?? "?"}% of ${scored.length} runs (bar ${bar}%) -> ${pass ? "PASS" : "NOT YET"}`);
+  const f = writeJson(runPath(id, "use", "blind"), { id, date: today(), screen, ledger_screen: ls?.id ?? null, job, model, runs, bar,
+    status, confidence, checks, calibration: { gate: calibration.gate, meaning: calibration.meaning, blind_runs: calibration.blind_runs, share_passing: calibration.share_passing },
+    parity, parity_screen: parityScreen, parity_parts: parityParts, pass, zero_parts: zero, value_gaps: valueGaps, generic_parts: generic, person, easy, easy_status: easyStatus, contradictions,
+    composition: compositionOut, by_part: byPart, reads, tells, results,
+    note: "Parity is how often a reader with no context took ours for the shipped product, reported for the whole screen and for parts separately (parity merges them and is kept for older readers). Value: what each part does for the person doing the job (a part that does nothing in half the runs is a gap). Flavour: a part is generic when a reader could drop it into any other product unchanged. Person (whole screen): the first move they'd make and whether it helps, how many things compete, and what contradicts itself or the job; with no whole-screen read, easy is incomplete. Composition (whole screen, read apart from finish): what the reader noticed first, second and third, the main capability it saw (matched against the ledger screen's lead_capability), the other ways it saw, how the regions relate. status: fail if any check fails, incomplete if any is incomplete (missing input or answers), else pass. confidence is low while the gate is uncalibrated or unknown. Contradictions are always on the fix list. The tells are the fix list; it never scores taste." });
+  console.log(`${screen} blind read: ${status.toUpperCase()} (confidence ${confidence}). Ours taken as shipped: screen ${parityScreen ?? "-"}%, parts ${parityParts ?? "-"}% of ${scored.length} runs (bar ${bar}%; merged ${parity ?? "?"}%)`);
+  console.log(`  checks: ${Object.entries(checks).map(([c, v]) => `${c} ${v}`).join(", ")}`);
   for (const [p, b] of Object.entries(byPart)) { const v = reads[p]; console.log(`  ${p.padEnd(10)} finish ${b.ours}/${b.runs}${v ? `   value ${v.runs - v.nothing}/${v.runs}   flavour ${v.runs - v.generic}/${v.runs}` : ""}`); }
   for (const [p, v] of Object.entries(reads)) { console.log(`  ${p}: for the person ${v.does[0] ? `"${v.does[0]}"` : "nothing"}${v.peer_does[0] ? `; the peer's: "${v.peer_does[0]}"` : ""}`); if (v.flavour[0]) console.log(`  ${" ".repeat(p.length)}  flavour: ${v.flavour[0]}`); }
   if (person.length) { const avg = (k) => { const v = person.map((x) => x[k]).filter(Boolean); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "?"; };
     console.log(`As the person, whole screen: first move helps ${person.filter((x) => x.helps).length}/${person.length} ("${person[0].first_move}"), things competing ${avg("competing")} vs the peer's ${avg("peer_competing")}`);
     if (contradictions.length) console.log(`Doesn't add up:\n  - ${contradictions.slice(0, 8).join("\n  - ")}`); }
+  else console.log("As the person, whole screen: no whole-screen read, so easy is incomplete");
+  if (comps.length) { const c0 = comps.find((c) => c.ours) ?? comps[0];
+    console.log(`Composition (apart from finish): noticed ${(c0.ours?.noticed ?? []).map((x) => `"${x}"`).join(" -> ") || "-"}; main capability "${c0.ours?.main_capability ?? "-"}"; other ways: ${(c0.ours?.other_ways ?? []).join("; ") || "none seen"}`);
+    console.log(`  vs lead_capability: ${lead ? `yes ${lm.yes}, partial ${lm.partial}, no ${lm.no}, incomplete ${lm.incomplete} -> ${compStatus}` : "incomplete: no lead_capability written"}${ls ? ` (ledger screen ${ls.id})` : " (no ledger screen matches; pass --ledger-screen)"}`); }
+  else console.log(`Composition: ${compReason}`);
   if (valueGaps.length) console.log(`Does nothing for the person: ${valueGaps.join(", ")}`);
   if (!flavourOk) console.log(`Generic (could be any product's): ${generic.join(", ")}`);
   if (tells.length) console.log(`What gave ours away:\n  - ${tells.slice(0, 15).join("\n  - ")}`);
+  if (confidence === "low") console.log(`Gate uncalibrated: show this to the owner with the result, don't treat it as a block. (gate ${calibration.gate}: ${calibration.blind_runs ?? "?"} earlier blind runs, ${calibration.share_passing ?? "?"}% passing)`);
+  const owe = Object.entries(checks).filter(([, v]) => v === "incomplete").map(([c]) => c);
+  if (owe.length || confidence === "low") console.log(`Return to the owner: ${[...owe.map((c) => `${c} incomplete${c === "composition" && compReason ? ` (${compReason.replace(/^incomplete: /, "")})` : ""}`), confidence === "low" ? "low confidence (gate not calibrated)" : null].filter(Boolean).join("; ")}`);
   console.log(`wrote ${f}`);
 }

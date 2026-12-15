@@ -6,19 +6,27 @@
 // layout shift. It judges nothing: the person who used the product writes the judgment.
 //
 // Usage: node look.mjs <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone] [--tabs=25] [--settle=2500]
-import { mkdirSync, writeFileSync } from "node:fs";
+//        node look.mjs <id> --url=<url> [--devices=desktop,phone] [--tabs=25] [--settle=2500]
+//          one ad hoc page that isn't in use.core_screens; <id> names the run folder and must have a ledger.
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { args, stop, runPath, today, marked, marker, runId } from "../../../lib/ops.mjs";
+import { args, stop, runPath, today, marked, marker, runId, ledgerPath } from "../../../lib/ops.mjs";
 import { openBrowser, DEVICES } from "../../../lib/browser.mjs";
 import { useBlock } from "./uselib.mjs";
 
 const { id, flag, list } = args();
-if (!id) stop("usage: look.mjs <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone]");
+if (!id) stop("usage: look.mjs <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone] | look.mjs <id> --url=<url>");
+const adhoc = flag("url") && flag("url") !== true ? String(flag("url")) : null;
+if (adhoc && !existsSync(ledgerPath(id))) stop(`no ledger for ${id} at ${ledgerPath(id)}; look --url still needs one for the run folder. Start it with: node ledger.mjs ${id} --create --domain=<domain|none>`);
+let adhocUrl = null;
+if (adhoc) { try { adhocUrl = new URL(adhoc); } catch { stop(`not a URL: ${adhoc}`); } }
 const U = useBlock(id);
-const origin = flag("origin", U.serve?.origin);
+const origin = adhocUrl ? adhocUrl.origin : flag("origin", U.serve?.origin);
 if (!origin) stop("not configured: set use.serve.origin or pass --origin", 0);
 const only = list("only");
-const screens = (U.core_screens ?? []).filter((s) => !only || only.has(s.id));
+// An ad hoc page is one screen named from its path ("adhoc-events-this-week"), with no focus_names.
+const adhocId = adhocUrl ? `adhoc-${adhocUrl.pathname.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40) || "root"}` : null;
+const screens = adhocUrl ? [{ id: adhocId, path: adhocUrl.pathname + adhocUrl.search }] : (U.core_screens ?? []).filter((s) => !only || only.has(s.id));
 if (!screens.length) stop("not configured: no use.core_screens in the ledger", 0);
 const devices = String(flag("devices", "desktop,phone")).split(",").map((s) => s.trim()).filter((d) => DEVICES[d]);
 const TABS = Number(flag("tabs", 25)), SETTLE = Number(flag("settle", 2500));
@@ -95,5 +103,5 @@ for (const device of devices) {
   b.stop();
 }
 if (!local(origin)) await marker(new URL(origin).origin, rid, "end");
-writeFileSync(file, JSON.stringify({ id, date: today(), origin, engine: "lib/browser.mjs", note: "Receipts only. The judgment is written by the person who used the product.", results }, null, 2) + "\n");
+writeFileSync(file, JSON.stringify({ id, date: today(), origin, ...(adhocUrl ? { adhoc_url: adhocUrl.toString() } : {}), engine: "lib/browser.mjs", note: "Receipts only. The judgment is written by the person who used the product.", results }, null, 2) + "\n");
 console.log(`wrote ${file}\nshots in ${shots}`);
