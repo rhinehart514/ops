@@ -12,9 +12,10 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { args, stop, writeRun, today, home, marked } from "../../../lib/ops.mjs";
 import { openBrowser } from "../../../lib/browser.mjs";
-import { useBlock, run } from "./uselib.mjs";
+import { useBlock, run, requireValues } from "./uselib.mjs";
 
 const { id, flag } = args();
+requireValues(flag, ["url", "screen", "file", "text"]);
 const urlArg = flag("url");
 const fileArg = flag("file");
 const textArg = flag("text");

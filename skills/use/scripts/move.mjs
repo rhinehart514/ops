@@ -12,10 +12,11 @@ import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { args, stop, today, home, marker, runId, ledgerPath, PRESENCE } from "../../../lib/ops.mjs";
 import { openBrowser, DEVICES } from "../../../lib/browser.mjs";
-import { useBlock, PREPARE } from "./uselib.mjs";
+import { useBlock, PREPARE, requireValues } from "./uselib.mjs";
 import { resolveUrl, hostsOf, isLocal, shotPng, pageUrl, renderHtml, fileUrl, esc, sleep } from "./composelib.mjs";
 
 const { id: argId, flag } = args();
+requireValues(flag, ["url", "screen", "id", "css", "js", "label", "devices", "settle", "after"]);
 const usage = "usage: move.mjs (<id> --screen=<id> | --url=<url> --id=<id>) --label=<name> (--css=<file> | --js=<file> | both) [--devices=desktop,phone] [--settle=2500]";
 const label = flag("label");
 if (!label || label === true) stop(usage);

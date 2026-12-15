@@ -220,3 +220,12 @@ export async function shootClip(b, file, clip) {
   writeFileSync(file, Buffer.from(r.result.data, "base64"));
   return true;
 }
+
+// Value flags take `--name=value`. A bare `--url /projects` would read as `true` plus a stray id
+// and fail quietly, so say so and stop.
+export function requireValues(flag, names) {
+  for (const n of names) if (flag(n) === true) {
+    console.error(`--${n} needs a value: write --${n}=<value>, with "=" and no space`);
+    process.exit(1);
+  }
+}

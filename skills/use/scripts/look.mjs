@@ -12,9 +12,10 @@ import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { args, stop, runPath, today, marked, marker, runId, ledgerPath } from "../../../lib/ops.mjs";
 import { openBrowser, DEVICES } from "../../../lib/browser.mjs";
-import { useBlock } from "./uselib.mjs";
+import { useBlock, requireValues } from "./uselib.mjs";
 
 const { id, flag, list } = args();
+requireValues(flag, ["url", "origin", "devices", "settle", "tabs"]);
 if (!id) stop("usage: look.mjs <id> [--origin=<url>] [--only=a,b] [--devices=desktop,phone] | look.mjs <id> --url=<url>");
 const adhoc = flag("url") && flag("url") !== true ? String(flag("url")) : null;
 if (adhoc && !existsSync(ledgerPath(id))) stop(`no ledger for ${id} at ${ledgerPath(id)}; look --url still needs one for the run folder. Start it with: node ledger.mjs ${id} --create --domain=<domain|none>`);
