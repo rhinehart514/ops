@@ -10,10 +10,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, basename, resolve } from "node:path";
 import { args, stop, writeRun, runFiles, today, home, quote, ledgerPath } from "../../../lib/ops.mjs";
-import { repoOf, TASTE_DIR, SKILL_DIR, predictionLog, normHeading, blindCalibration, verdicts } from "./uselib.mjs";
+import { repoOf, TASTE_DIR, SKILL_DIR, predictionLog, normHeading, blindCalibration, verdicts, requireValues } from "./uselib.mjs";
 import { useLedgers, resolveUrl, readLog, repoFile, parseLog, aboutScreen, ageDays, shortDate } from "./composelib.mjs";
 
 const { id: argId, flag } = args();
+requireValues(flag, ["url", "shot", "product", "screen"]);
 const url = flag("url"), shot = flag("shot"), productFlag = flag("product"), screenFlag = flag("screen"), asJson = flag("json") === true;
 if (!argId && !url && !shot) stop("usage: context.mjs (<id> | --url=<url> | --shot=<path> --product=<id>) [--screen=<screen-id>] [--json]");
 const lowConf = [];

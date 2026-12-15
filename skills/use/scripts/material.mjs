@@ -33,9 +33,10 @@ import { join, extname, resolve, basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { args, stop, runPath, today, home, marked, ledgerPath } from "../../../lib/ops.mjs";
 import { openBrowser, DEVICES } from "../../../lib/browser.mjs";
-import { run, PREPARE, hiDpi, shootClip, useBlock, repoOf, verdicts, verdictLogText, blindCalibration, ledgerScreen, overall } from "./uselib.mjs";
+import { run, PREPARE, hiDpi, shootClip, useBlock, repoOf, verdicts, verdictLogText, blindCalibration, ledgerScreen, overall, requireValues } from "./uselib.mjs";
 
 const { id, flag, positional } = args();
+requireValues(flag, ["screen", "peers", "ours", "model", "runs", "device", "job", "bar", "crops", "pairs", "parts", "select", "settle", "ledger-screen"]);
 const mode = positional[1];
 if (!id || !["spec", "crops", "blind"].includes(mode)) stop("usage: material.mjs <id> spec|crops|blind … (see the header of this file)");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

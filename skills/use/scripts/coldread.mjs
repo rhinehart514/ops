@@ -19,9 +19,10 @@ import { tmpdir } from "node:os";
 import { join, basename, extname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { args, stop, runPath, today, home } from "../../../lib/ops.mjs";
-import { useBlock, run } from "./uselib.mjs";
+import { useBlock, run, requireValues } from "./uselib.mjs";
 
 const { id, flag } = args();
+requireValues(flag, ["screen", "shots", "label", "model", "runs", "compare"]);
 const screenId = flag("screen");
 const paths = (v) => String(v || "").split(",").filter(Boolean).map((p) => resolve(home(p)));
 const shotsA = paths(flag("shots")), shotsB = paths(flag("compare"));

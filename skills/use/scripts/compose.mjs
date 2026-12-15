@@ -19,10 +19,11 @@ import { mkdirSync, existsSync, readFileSync, writeFileSync, rmSync } from "node
 import { join, resolve } from "node:path";
 import { args, stop, runPath, today, home, marker, runId, readJSON, ledgerPath } from "../../../lib/ops.mjs";
 import { openBrowser, DEVICES } from "../../../lib/browser.mjs";
-import { useBlock, PREPARE } from "./uselib.mjs";
+import { useBlock, PREPARE, requireValues } from "./uselib.mjs";
 import { resolveUrl, hostsOf, isLocal, shotPng, pageUrl, pngSize, fileUrl } from "./composelib.mjs";
 
 const { id: argId, flag } = args();
+requireValues(flag, ["url", "shot", "screen", "id", "regions", "devices", "settle"]);
 const SETTLE = Number(flag("settle", 2500));
 const devices = String(flag("devices", "desktop,phone")).split(",").map((s) => s.trim()).filter((d) => DEVICES[d]);
 const shotMode = !!flag("shot");
