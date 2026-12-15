@@ -1,4 +1,4 @@
-# Step 7: lock what won, remember what was learned
+# Lock what won, remember what was learned
 
 ## Lock
 

@@ -5,10 +5,10 @@
 Read these before judging or proposing anything. Later sources are more specific and win where they disagree.
 
 1. **The default**: [taste.md](taste.md) and [voice.md](voice.md) in this skill.
-2. **Your own model**, when it exists: `$OPS_HOME/taste/` (or the folder `OPS_TASTE` names). Its `taste.md` replaces the default `taste.md`, and its `voice.md` replaces the default `voice.md`, file by file. A file you haven't written yet falls back to the default.
+2. **Your own model**, when it exists: `$OPS_HOME/taste/` (or the folder `OPS_TASTE` names). Its `taste.md` replaces the default `taste.md`, and its `voice.md` replaces the default `voice.md`, file by file. A file you haven't written yet falls back to the default. `reactions.md` is different: it's generated from every product's verdict log (`taste.mjs reactions --write`), replaces nothing, and is read alongside whichever taste is in effect as dated precedent.
 3. **The product's own precedent**: the repo's verdict log (`use.repo.verdicts`, default `design/verdicts/log.md`) and its cases (`design/cases/`), then the repo's `DESIGN.md`. For the same kind of screen, the newest dated reaction wins.
 
-`eval-use.mjs` prints which taste files are in effect on every run.
+`eval-use.mjs` and `context.mjs` print which taste files are in effect on every run.
 
 Your taste folder is private. It holds your own words about real screens, and it never goes into a product repo or a public file. Cite entries from it in the inbox and in predictions, but don't paste it anywhere.
 
@@ -30,7 +30,7 @@ Every taste-led move `use` brings the owner carries a prediction made before the
 - The ledger's `use.predictions`, resolved from the verdict log entry the prediction names, never from memory:
 
   ```json
-  { "id": "use-p-001", "date": "2026-12-08", "move": "direction | reference | copy", "what": "one line",
+  { "id": "use-p-001", "date": "2026-12-08", "screen": "reorder-list", "move": "direction | reference | copy", "what": "one line",
     "rests_on": ["taste #7 weight means something", "verdict log: <heading>"], "predicted": "accept | reject",
     "conf": "high | medium | low", "why": "one line", "verdict_heading": null }
   ```
@@ -51,9 +51,9 @@ A good move predicts `accept` and is a surprise. A safe move the owner would obv
 
 Keep the log honest, or the hit rate means nothing:
 
-- Take a side. At least one in four predictions should be something other than `accept`, and the stretch direction ([aim.md](aim.md)) usually is. `eval-use.mjs` flags a one-sided log.
-- One id per move, never reused. Check the log's last id before writing.
-- Resolve each move from the owner's words about that move. One quote that covers three moves resolves only the moves it names; the rest stay unresolved.
+- Take a side. Aim for at least one in four predictions being something other than `accept`; the stretch direction ([aim.md](aim.md)) usually is. `eval-use.mjs` reports the share as a stat, and a one-sided log lowers the confidence of the hit rate rather than failing anything.
+- One id per move, never reused. Check the log's last id before writing. A prediction in both the ledger and `predictions.log` is counted once, by id.
+- Resolve each move from the owner's words about that move. One quote that covers three moves resolves only the moves it names; the rest stay unresolved. `eval-use.mjs --reconcile` resolves only exact single matches; anything else is a question for the owner.
 - Predict the stage too. A sketch accept doesn't predict a material accept ([material.md](material.md)).
 
 What isn't a prediction: obeying `DESIGN.md` (that's the floor), or copying a reference's surface (taste #5).

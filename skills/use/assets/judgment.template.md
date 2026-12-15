@@ -1,7 +1,17 @@
 # Using <product>: <job>, <date>
 
+## Context
+(from context.mjs: product, screen, verdicts for this screen, what's accepted vs what's live, taste in effect)
+
 ## Situation
-(from situation.md, five lines)
+(from situation.md, including who does the job and what deserves to lead, or "unresolved")
+
+## The whole frame
+What the eye lands on first, second, third, and why:
+Which region leads, and which should:
+Regions and proportions (from compose.mjs):
+Edges and rhythm:
+Thumbnail and blurred-text test:
 
 ## Desktop, 1440×900
 What I thought this was for in five seconds:
@@ -12,7 +22,7 @@ Where it fought how I think about the job:
 What I'd screenshot and send to someone:
 Easy: moves it took / moves it should take; where my first move didn't help:
 Coherent: what disagreed with what (names, controls, counts, styles):
-Simple: what I could remove and not miss:
+Simple: how much I had to understand or decide at once; what I could remove and not miss; what I'd miss if it went:
 
 ## Phone
 What changed, and what broke:
@@ -24,16 +34,25 @@ Could I reach the first action? Could I see focus? Did Esc close what opened?
 - <peer, URL, date>: what it does for this person that ours doesn't. Take its composition, interaction or material:
 
 ## Cold read
-<what it's for / first action / matched intent: yes, partial or no>, from <run file>
+<purpose / priority / first move / discoverability: yes, partial, no or incomplete each>, from <run file>
 
 ## The version worth screenshotting
-One or two directions, each with the moment it changes, the peer it learned from, and what disappears.
+The decision that matters most, and whether it's open. Two or three directions, each with the moment it changes, the peer it learned from (or why none fits), and what becomes stronger, stays reachable, recedes and is lost.
 
 ## Material
 Parts list (part, for the person, flavour, source, what we take, what we change). Spec gaps against the peers (`use-spec-…json`). Blind parity, value gaps, generic parts and the top tells (`use-blind-…json`).
 
 ## Floor
-Lint, index, states, keyboard: pass or fail, with the run file. It doesn't count toward good.
+Lint, index, states, keyboard: pass, fail, incomplete or n/a, with the run file. It doesn't count toward good.
 
 ## Receipts
 Screenshot paths and the trail moments behind each sentence above.
+
+## Beyond what you asked
+- <the layout question, the same problem elsewhere, what the product hides> · my pick: <…>
+
+## Return to you
+- <question> · confidence <low|medium> · because <evidence> · my pick: <…>
+
+## Not done
+- <step> · why · what it lowers

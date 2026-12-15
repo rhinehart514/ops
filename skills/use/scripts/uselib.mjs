@@ -6,7 +6,7 @@ import { readFileSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
-import { OPS_HOME, readLedger, project, home } from "../../../lib/ops.mjs";
+import { OPS_HOME, readLedger, project, home, runFiles, DAY } from "../../../lib/ops.mjs";
 import { DEVICES } from "../../../lib/browser.mjs";
 
 export const SKILL_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -45,10 +45,113 @@ export function verdicts(text) {
     const low = parts.slice(1).map((p) => p.trim().toLowerCase());
     const label = low.find((p) => /^(accept|reject|mixed|direction)/.test(p)) ?? (low.at(-1) ?? "");
     const kind = /^accept/.test(label) ? "accept" : /^reject/.test(label) ? "reject" : /^mixed/.test(label) ? "mixed" : "direction";
-    const stage = low.includes("material") ? "material" : "sketch";
+    // "· material" or "· direction (material)" both mark a built screen; the screen's own words (parts[1]) never do.
+    const stage = low.slice(1).some((p) => p === "material" || /\(material\)/.test(p)) ? "material" : "sketch";
     const quote = (s.match(/^> (.*)$/m) ?? [])[1] ?? null;
     return { heading: head, date: parts[0], kind, stage, label, quote };
   });
+}
+
+// One status vocabulary for every script: pass | fail | incomplete | n/a.
+// Missing input, evidence or configuration is "incomplete", never "pass".
+export const STATUS = ["pass", "fail", "incomplete", "n/a"];
+// Overall from parts: fail if any fail; incomplete if any incomplete; n/a if all n/a; else pass.
+export function overall(statuses) {
+  const s = statuses.filter(Boolean);
+  if (s.includes("fail")) return "fail";
+  if (s.includes("incomplete") || !s.length) return "incomplete";
+  if (s.every((x) => x === "n/a")) return "n/a";
+  return "pass";
+}
+
+// A verdict heading, normalised for exact matching: no leading "## ", trimmed, spaces collapsed,
+// and every separator dot (· • ・ ⋅ ∙ and a spaced " - " or " | ") written as " · ".
+export function normHeading(h) {
+  return String(h ?? "").replace(/^\s*#+\s*/, "").replace(/\s*[\u00b7\u2022\u30fb\u22c5\u2219]\s*/g, " · ").replace(/\s+(?:-|\|)\s+/g, " · ")
+    .replace(/\s+/g, " ").trim().toLowerCase();
+}
+// The log entry with exactly this heading (after normalising), or null.
+export function findVerdict(log, heading) {
+  if (!heading) return null;
+  const n = normHeading(heading);
+  return log.find((v) => normHeading(v.heading) === n) ?? null;
+}
+
+// The verdict log's text: from repo.ref, else (an uncommitted log in a shared checkout) from disk, read-only.
+export function verdictLogText(repo, id = null) {
+  const log = repo.path ? (repoRead(repo, repo.verdicts) ?? (repo.ref ? repoRead({ ...repo, ref: null }, repo.verdicts) : null)) : null;
+  return withPending(id, log);
+}
+
+// Verdicts given while the repo checkout was shared wait in presence/<id>/use-verdicts-pending.md
+// (references/verdicts.md). They are the owner's own words, so they count as precedent now;
+// they're put ahead of the log because they're newer.
+export function pendingVerdictsText(id) {
+  if (!id) return null;
+  const p = join(OPS_HOME, "presence", id, "use-verdicts-pending.md");
+  if (!existsSync(p)) return null;
+  const t = readFileSync(p, "utf8");
+  const i = t.indexOf("\n## ");
+  return i >= 0 ? t.slice(i + 1) : (t.startsWith("## ") ? t : null);
+}
+export function withPending(id, logText) {
+  const pend = pendingVerdictsText(id);
+  if (!pend) return logText;
+  return logText ? `${pend.trim()}\n\n${logText}` : pend;
+}
+
+// A blind run's own status: the new `status` when present, else the old boolean `pass`.
+export const blindStatus = (r) => r?.status ?? (r?.pass === true ? "pass" : r?.pass === false ? "fail" : "incomplete");
+// Which ledger screen a free-text screen id (a blind or cold run's --screen) belongs to: exact id, else the
+// longest core screen id it starts with ("home-after-2" -> home). Null when none.
+export function ledgerScreen(U, screenId) {
+  const cs = U.core_screens ?? [];
+  if (!screenId) return null;
+  return cs.find((s) => s.id === screenId) ?? cs.filter((s) => String(screenId).startsWith(`${s.id}-`)).sort((a, b) => b.id.length - a.id.length)[0] ?? null;
+}
+// Does a verdict heading's screen words name this ledger screen (its id or its path)?
+export function headingNamesScreen(v, screen) {
+  const words = String(v.heading.split(" · ")[1] ?? "").toLowerCase().replace(/[-_]/g, " ");
+  const id = screen.id.toLowerCase().replace(/[-_]/g, " ");
+  const path = String(screen.path ?? "").split("?")[0].toLowerCase();
+  const re = (t) => new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`);
+  return re(id).test(words) || (path.length > 1 && !path.includes("<") && re(path).test(words));
+}
+
+// Is the blind gate calibrated? It has earned trust only if screens the owner accepted as built
+// (verdict stage material) also passed a blind run near that date. Rule:
+//   uncalibrated  under 20% of 5 or more blind runs pass, or an accepted screen's nearby run failed
+//   calibrated    at least 2 accepted screens have a nearby run, and every one passed
+//   unknown       anything else
+// Uncalibrated or unknown: a blind result is low confidence and goes to the owner with the result.
+export function blindCalibration(id, U, log, { windowDays = 3 } = {}) {
+  const runs = runFiles(id, "use", "blind").map((f) => { let d = null; try { d = f.read(); } catch {} return { file: f.file, date: f.date, screen: d?.screen ?? null, status: blindStatus(d) }; });
+  const passing = runs.filter((r) => r.status === "pass").length;
+  const share = runs.length ? Math.round((passing / runs.length) * 100) : null;
+  // Accepted built screens: shown entries whose heading is a material accept, plus material accepts
+  // in the log whose screen words name a ledger screen.
+  const acc = [];
+  for (const s of U.shown ?? []) { const v = findVerdict(log, s.verdict_heading); if (v?.kind === "accept" && v.stage === "material" && s.screen) acc.push({ screen: s.screen, heading: v.heading, date: v.date }); }
+  for (const v of log.filter((x) => x.kind === "accept" && x.stage === "material")) {
+    if (acc.some((a) => a.heading === v.heading)) continue;
+    const sc = (U.core_screens ?? []).filter((s) => headingNamesScreen(v, s));
+    if (sc.length === 1) acc.push({ screen: sc[0].id, heading: v.heading, date: v.date });
+  }
+  const days = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / DAY;
+  const accepted = acc.map((a) => {
+    const near = runs.filter((r) => r.screen && (r.screen === a.screen || r.screen.startsWith(`${a.screen}-`)) && !Number.isNaN(Date.parse(a.date)) && days(r.date, a.date) <= windowDays)
+      .sort((x, y) => days(x.date, a.date) - days(y.date, a.date) || y.date.localeCompare(x.date));
+    return { ...a, blind_run: near[0]?.file ?? null, blind_status: near[0]?.status ?? null, passed: near[0] ? near[0].status === "pass" : null };
+  });
+  const withRun = accepted.filter((a) => a.blind_run);
+  let gate = "unknown";
+  if ((runs.length >= 5 && share < 20) || withRun.some((a) => !a.passed)) gate = "uncalibrated";
+  else if (withRun.length >= 2 && withRun.every((a) => a.passed)) gate = "calibrated";
+  const meaning = gate === "calibrated"
+    ? "The gate passed screens the owner later accepted as built: a blind result carries medium confidence."
+    : `The gate is ${gate}: a blind result is low confidence. Show it to the owner with the result; don't treat it as a pass or a block.`;
+  return { blind_runs: runs.length, passing, share_passing: share, window_days: windowDays, accepted_screens: accepted, accepted_with_blind_run: withRun.length, gate, meaning,
+    rule: "calibrated: 2+ material-accepted screens with a blind run within the window, all passed. uncalibrated: under 20% of 5+ runs pass, or an accepted screen's run failed. Else unknown." };
 }
 
 export function run(cmd, argv, { cwd, input = "", timeout = 300000, env = process.env } = {}) {
