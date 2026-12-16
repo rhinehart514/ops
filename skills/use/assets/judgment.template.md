@@ -51,7 +51,7 @@ Screenshot paths and the trail moments behind each sentence above.
 ## Beyond what you asked
 - <the layout question, the same problem elsewhere, what the product hides> · my pick: <…>
 
-## Return to you
+## Your call (one-way doors only)
 - <question> · confidence <low|medium> · because <evidence> · my pick: <…>
 
 ## Not done

@@ -62,7 +62,13 @@ What `use` does: load the product's own history first (`context.mjs`), read the 
 
 A gate nobody can pass gets ignored, a step that can't run gets skipped, a verdict that wasn't logged never counts, and none of it shows. On one product, none of 16 blind reads passed while the owner accepted directions, 22 of 23 verdicts never reached the ledger, and readiness never ended.
 
-What `use` does: every claim carries a confidence, only high confidence is acted on, and everything else, every skipped step included, goes back to the owner by name ([confidence.md](confidence.md)).
+What `use` does: every claim carries a confidence, two-way design calls are made by the agent and labelled when precedent is thin, one-way doors go back to the owner, and every skipped step is named ([confidence.md](confidence.md)).
+
+## 11. Asking instead of deciding
+
+A skill built so the owner approves every composition, beside a reference they have to look at, turns the owner into the designer and the agent into a slide deck. It also hides the agent's real skill: when the taste model predicted `accept`, the owner accepted or half-accepted every resolved one (9 accept, 3 mixed, 0 reject, to 2026-12-16).
+
+What `use` does: the agent makes every two-way design call itself by sketching wide, cutting, and picking the candidate the owner's taste predicts, then shows the call beside what it beat. Only one-way doors go back ([decide.md](decide.md)). Learned 2026-12-16: "we should really be cutting and making most best design choices possible".
 
 ## What got accepted, in one list
 

@@ -56,6 +56,6 @@ Use `assets/judgment.template.md`. Write in the first person, as the person in t
 
 While you do the job, note every opening beyond the screen itself: a step that could vanish, something that could answer you as you act, a state that would make a better first screen, data the product has and doesn't show. They feed **Beyond what you asked** ([beyond.md](beyond.md)).
 
-Then, separately, the receipts: the screenshot paths and the moments from the trail that back each sentence. End with **Return to you** and **Not done** ([confidence.md](confidence.md)).
+Then, separately, the receipts: the screenshot paths and the moments from the trail that back each sentence. End with **Your call** (one-way doors only) and **Not done** ([confidence.md](confidence.md)).
 
 Don't fill the judgment with a checklist of smells. If you catch yourself writing "inconsistent spacing", ask what it did to the person. If the answer is nothing, leave it out. The tells worth a last glance are in [craft/slop.md](craft/slop.md); read them after writing, not before.
