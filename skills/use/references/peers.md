@@ -1,6 +1,6 @@
 # The best peers, live
 
-A direction grounded in a real product the owner can look at gets accepted far more often than one built from a remembered idea of "clean". That second kind is where generic screens come from.
+A direction grounded in a real product gets accepted far more often than one built from a remembered idea of "clean". That second kind is where generic screens come from. Peers are how the agent decides well, not something the owner reviews to approve a two-way door: open them, take what works, and cite the one the pick rests on in a line ([decide.md](decide.md)).
 
 ## Pick them, from three pools
 

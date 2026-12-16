@@ -35,7 +35,7 @@ Both "Reacted to:" and "What he reacted to:" are read by the scripts.
 
 Record it before doing anything else, in the repo the work is about. A reaction in conversation counts the same as one in the inbox. If the session isn't in that repo, find the repo from `use.repo.path`, else the product list in the global AGENTS.md or `$OPS_HOME/projects.json`. If there isn't one, say so in your reply.
 
-- In a shared checkout (`use.repo.ref` set) never edit the working tree. Write the entry to `$OPS_HOME/presence/<id>/use-verdicts-pending.md` in the same format and put "verdict waiting to be copied into the repo log" under **Return to you**. `context.mjs`, `eval-use.mjs` and `material.mjs` read the pending file ahead of the log, so a pending verdict counts as precedent right away.
+- In a shared checkout (`use.repo.ref` set) never edit the working tree. Write the entry to `$OPS_HOME/presence/<id>/use-verdicts-pending.md` in the same format and put "verdict waiting to be copied into the repo log" under **Not done**. `context.mjs`, `eval-use.mjs` and `material.mjs` read the pending file ahead of the log, so a pending verdict counts as precedent right away.
 - Otherwise it goes in the next commit with the work it was about.
 - Add the heading to the ledger's `use.shown` (and to the prediction's `verdict_heading`), so `eval-use.mjs` can count it. `eval-use.mjs <id> --reconcile` catches the ones that were missed; it applies only exact single matches and returns the rest to the owner.
 - If the reaction teaches something beyond this screen, write a case ([cases.md](cases.md)).

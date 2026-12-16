@@ -4,13 +4,13 @@ Load this before you report anything: a review, a direction, a gate result, a ru
 
 ## The rule
 
-Every claim `use` makes carries a confidence and the evidence behind it. **Only high confidence is acted on.** Anything medium or low goes back to the owner as a question or a decision, with the evidence, never as a quiet guess and never as a silent block.
+Every claim `use` makes carries a confidence and the evidence behind it. Confidence decides how a claim is reported; **which door it is decides who acts** ([decide.md](decide.md)). On a two-way door (a design call inside the product's visual direction) the agent picks even at medium or low confidence, says so, and labels thin precedent **new territory**. On a one-way door, anything below high goes back to the owner as a question or a decision with the evidence and your pick, never as a quiet guess and never as a silent block.
 
 | Confidence | What it takes | What happens |
 |---|---|---|
 | **High** | Seen and measured this session (a live look, a run file, a measurement), and it agrees with the product's dated precedent (verdicts, cases, `DESIGN.md`), or the owner said it in their own words | Act on it within the trust table. Say what it rests on in one line |
-| **Medium** | One of the two: seen but not checked against precedent, or precedent with nothing seen today. Or one owner reaction that covers several moves | Bring it to the owner as a decision with your pick. Don't build past it |
-| **Low** | Inferred from a screenshot alone, from memory, from one run of a reader, from a gate that isn't calibrated, or from a guess at what the owner meant | Bring it to the owner as a question. Say what would raise it to high |
+| **Medium** | One of the two: seen but not checked against precedent, or precedent with nothing seen today. Or one owner reaction that covers several moves | Two-way door: pick and act, and show the runner-up. One-way door: bring it to the owner as a decision with your pick, and don't build past it |
+| **Low** | Inferred from a screenshot alone, from memory, from one run of a reader, from a gate that isn't calibrated, or from a guess at what the owner meant | Two-way door: pick, label it **new territory**, and show it first. One-way door: bring it to the owner as a question, and say what would raise it to high |
 
 For a prediction, the confidence scale in [predict.md](predict.md) (how many precedents) still sets `conf`. This table decides what the agent does with it.
 
@@ -39,9 +39,10 @@ Steps get skipped: the phone look couldn't run, peers weren't opened, the verdic
 At the end of every reply, review, run and inbox, one short list:
 
 ```md
+**The call** / **What I cut** / **What it beat**   (see decide.md)
 **Beyond what you asked**
 - <the unasked thing> · why it matters · rendered: <path> · my pick: <…>
-**Return to you**
+**Your call**   (one-way doors only)
 - <question in plain words> · confidence <low|medium> · because <evidence> · my pick: <pick, and what each option gives up>
 **Not done**
 - <step> · why · what it lowers
@@ -49,6 +50,6 @@ At the end of every reply, review, run and inbox, one short list:
 
 `context.mjs` and `eval-use.mjs` each end with their own **Return to the owner** list. Carry those items into this one; don't drop them because they're inconvenient.
 
-**Beyond what you asked** comes before **Return to you**: the top one to three openings across layout, flow, interaction, states, words, motion, structure, what the product hides, agents, phone and other screens ([beyond.md](beyond.md)), each as a decision. It's where proactive work lands, so it never becomes work done without asking.
+**Beyond what you asked** comes before **Your call**: the top one to three openings across layout, flow, interaction, states, words, motion, structure, what the product hides, agents, phone and other screens ([beyond.md](beyond.md)), each as a decision. It's where proactive work lands, so it never becomes work done without asking.
 
-Questions the owner can answer in one word come first. A question without your pick is only allowed when you truly have no lean, and then say so.
+**Your call** holds only one-way doors and questions no file can answer. A two-way design call never lands there: it was made above. Questions the owner can answer in one word come first. A question without your pick is only allowed when you truly have no lean, and then say so.
