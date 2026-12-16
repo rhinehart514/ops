@@ -6,9 +6,11 @@ Less isn't timid, and it isn't smaller. "Sometimes less info is better" and "we 
 
 Simple means how much the person has to understand or decide at once. It isn't a count of features.
 
+Removing is the fix people overlook: they default to adding ([Adams et al., Nature 2021](https://www.nature.com/articles/s41586-021-03380-y)). Ask "what goes?" before "what's missing?", every time.
+
 ## The order
 
-1. **Inventory what must survive.** List every capability, fact and relationship on the screen, and who uses each. Name what would be expensive to lose: the thing only this product does usually is.
+1. **Inventory what must survive.** List every capability, fact and relationship on the screen, and who uses each. This is the fence check: know why a part is there before you take it away ([../reframe.md](../reframe.md)). Name what would be expensive to lose: the thing only this product does usually is.
 2. **One job, one lead.** Name the one thing the person came to do (from the situation), and the capability that should lead it. Several ways into one job are one thing to the person: they become one way in, with the others folded into it, not five doors. Anything that serves neither the job nor anything on the inventory moves behind a link, or goes.
 3. **Absorb before you cut.** Pick the structure that leads (a sentence, a time axis, a canvas, a record with its properties, a handoff) and turn every other part into something it carries: chips become a word in the sentence, a list of dates becomes positions on an axis, a count in the sidebar becomes the axis caption. Regroup, resize, reposition and change the order before hiding anything. Each thing is said once, in the place it's used.
 4. **Delete the sentences.** Read the screen with every sentence removed. If it still shows what this is and what to do, the sentences were filler. If it doesn't, the fix is a picture, a number, a live component or a verb on a control, not a better sentence (taste #1). Text another system consumes (a prompt for an agent, a command, a key) isn't a sentence for the person: keep it whole and inspectable, and give the person a control for it ([handoff.md](handoff.md)).

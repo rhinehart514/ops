@@ -29,6 +29,7 @@ When a choice trades these for looking impressive, these win.
 
 1. **Load the product.** `node "${CLAUDE_SKILL_DIR}/scripts/context.mjs" (<id> | --url=<url> | --shot=<path> --product=<id>)` finds the product and screen and prints what's already decided: verdicts, accepted directions, taste in effect, peers, open questions. If what's live contradicts an accepted direction, that's the first finding ([situation.md](references/situation.md)).
 2. **Carry a confidence on every claim.** Only high confidence is acted on. Medium and low go back to the owner as a decision or a question with the evidence and your pick. Every reply ends with **Return to you** and **Not done**: no step is skipped silently, and no gate is passed or ignored quietly ([confidence.md](references/confidence.md)).
+3. **Read the reframe words.** [references/reframe.md](references/reframe.md): the traps (local optimum, not invented here, mode collapse) and the moves out of them (cut first, make-or-buy, best of breed, headless primitives). Use a word only where it changes a finding or a move. The taste in effect wins every tie with ambition.
 
 ## Go beyond the request
 
@@ -118,6 +119,7 @@ What a finished screen is made of lives in short references. Load each only at t
 - A new visual direction or a change to the design system's shape is the owner's call.
 - Nothing below high confidence is acted on, and nothing skipped is left unsaid.
 - No review or set of directions where every move keeps the current layout, unless it says so and why.
+- No review or set of directions where every move reuses only the repo's existing components, unless it says so and why. One move cuts (a region, a step or a component goes, with what it did named), and one weighs an outside part for the lead or for a part the blind read calls generic: the specialist library for that job, against ours ([reframe.md](references/reframe.md)).
 
 ## Trust
 
