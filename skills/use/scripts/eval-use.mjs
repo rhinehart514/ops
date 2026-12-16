@@ -145,6 +145,21 @@ const cro = st ? { file: st.file, jobs: Object.fromEntries(jobs.filter((j) => st
 
 // 5. Is the blind gate calibrated against the owner's own material accepts?
 const calibration = blindCalibration(id, U, log);
+// The log itself, linked to the ledger or not: what the owner actually said. The ledger's shown list
+// misses most entries (headings must match exactly), so this is the count to read first.
+const kinds = (xs) => ({ entries: xs.length, accept: xs.filter((v) => v.kind === "accept").length, mixed_or_direction: xs.filter((v) => v.kind === "mixed" || v.kind === "direction").length, reject: xs.filter((v) => v.kind === "reject").length });
+const fromLog = { all: kinds(log), material: kinds(log.filter((v) => v.stage === "material")) };
+// Each gate against the verdicts: a verdict whose heading names a ledger screen, beside the blind runs on
+// that screen within a day. Agree: pass with accept, or fail with anything else.
+const blindRuns = runFiles(id, "use", "blind").map((f) => { let d = null; try { d = f.read(); } catch {} return { file: f.file, date: f.date, screen: d?.screen ?? null, status: blindStatus(d) }; });
+const gateVsVerdicts = [];
+for (const v of log) for (const sc of (U.core_screens ?? []).filter((s) => headingNamesScreen(v, s))) {
+  const near = blindRuns.filter((r) => r.screen && (r.screen === sc.id || r.screen.startsWith(`${sc.id}-`)) && Math.abs(Date.parse(r.date) - Date.parse(v.date)) <= 86400000 && r.status !== "incomplete");
+  if (!near.length) continue;
+  const passed = near.some((r) => r.status === "pass");
+  gateVsVerdicts.push({ verdict: v.heading, kind: v.kind, screen: sc.id, blind_runs: near.length, blind: passed ? "pass" : "fail", agree: passed === (v.kind === "accept") });
+}
+for (const g of gateVsVerdicts.filter((x) => !x.agree)) owner.push(`blind read disagreed with the owner on ${g.screen}: ${g.blind} vs "${g.verdict}"`);
 if (calibration.gate !== "calibrated") owner.push(`blind gate ${calibration.gate} (${calibration.passing} of ${calibration.blind_runs} runs pass, ${calibration.accepted_with_blind_run} material-accepted screens with a nearby run): blind results are low confidence`);
 for (const b of blind) if (b.status === "incomplete") owner.push(`blind read ${b.screen}: incomplete`);
 
@@ -196,13 +211,14 @@ const out = { id, date: today(), mode: U.mode ?? "readiness",
   calibration,
   experiments,
   shown,
-  verdict_log: { path: repo.verdicts, found: logText != null, entries: log.length, accept: log.filter((v) => v.kind === "accept").length, reject: log.filter((v) => v.kind === "reject").length },
+  verdict_log: { path: repo.verdicts, found: logText != null, ...fromLog.all, material: fromLog.material },
+  gate_vs_verdicts: gateVsVerdicts,
   return_to_owner: owner,
   note: "Floor results gate experiments and never enter the score." };
 const f = writeRun(id, "use", "score", out);
 console.log(`${id} use score ${out.date} (${out.mode})`);
 console.log(`  taste: ${taste.map((t) => `${t.file} ${t.source === "own" ? "yours" : "default"}`).join(", ")}`);
-console.log(`  verdict log: ${logText == null ? `not found at ${repo.verdicts}` : `${log.length} entries`}`);
+console.log(`  verdict log: ${logText == null ? `not found at ${repo.verdicts}` : `${log.length} entries: ${fromLog.all.accept} accept, ${fromLog.all.mixed_or_direction} mixed or direction, ${fromLog.all.reject} reject (built: ${fromLog.material.entries})  <- what the owner said, linked to the ledger or not`}`);
 console.log(`  built (material): ${byStage.material.shown} shown, ${byStage.material.accepted} accepted, ${byStage.material.rejected} rejected${byStage.material.rate != null ? ` (${byStage.material.rate}%)` : ""}  <- the main score`);
 console.log(`  sketches: ${byStage.sketch.shown} shown, ${byStage.sketch.accepted} accepted, ${byStage.sketch.rejected} rejected${byStage.sketch.rate != null ? ` (${byStage.sketch.rate}%)` : ""}`);
 for (const b of blind) console.log(`  blind read ${b.screen}: ${b.status}, ours taken as shipped ${b.parity ?? "?"}%${b.parity_screen != null || b.parity_parts != null ? ` (screen ${b.parity_screen ?? "-"}%, parts ${b.parity_parts ?? "-"}%)` : " (screen and parts merged; older run)"}`);
@@ -214,5 +230,6 @@ console.log(`  cro: ${cro ? `${cro.file}${jobs.length ? "" : " (no experiment na
 for (const e of experiments) console.log(`  ${e.id}: ${e.verdict}`);
 console.log(`  calibration: ${calibration.blind_runs} blind runs, ${calibration.share_passing ?? "?"}% passing; ${calibration.accepted_screens.length} material-accepted screens, ${calibration.accepted_with_blind_run} with a blind run within ${calibration.window_days} days${calibration.accepted_screens.length ? ` (${calibration.accepted_screens.map((a) => `${a.screen} ${a.blind_status ?? "no run"}`).join(", ")})` : ""}`);
 console.log(`  gate: ${calibration.gate}. ${calibration.meaning}`);
+console.log(`  blind read vs verdicts: ${gateVsVerdicts.length ? `${gateVsVerdicts.filter((g) => g.agree).length} of ${gateVsVerdicts.length} agree (${gateVsVerdicts.map((g) => `${g.screen} ${g.blind} vs ${g.kind}`).join("; ")})` : "no verdict has a blind run on its screen within a day"}`);
 if (owner.length) console.log(`Return to the owner:\n  - ${owner.join("\n  - ")}`);
 console.log(`wrote ${f}`);

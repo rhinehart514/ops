@@ -83,7 +83,7 @@ Then:
 - Read the peer's value lines too. They say what the peer does for the person that ours doesn't.
 - **The tells are the fix list.** Route each one to its lens ([craft/lenses.md](craft/lenses.md)) and fix it with that lens's exact value, in order of how many runs named it. Then run the blind read again. Typical first tells: square inner corners inside a rounded card, uneven gaps between stats, three typefaces in one header, a flat grey placeholder beside a real photo, a card edge you can barely see against the page.
 - Missing reads (no whole-screen person read, no composition read, a part with no valid run) make the result `incomplete`, never a pass.
-- Nothing built goes to the owner until it passes, **while the gate is calibrated** (`eval-use.mjs` says so: readers pass the screens the owner accepted at material stage). Below the bar, they'd only be telling you what the reader already did. While it's uncalibrated, the result is low confidence: show the owner the screen with the result and the tells beside it, and don't hold the work back on it ([confidence.md](confidence.md)). Fix the tells either way.
+- The result never holds work back. Measured 2026-12-16, whole-screen parity never passed in 29 runs, including one screen the owner accepted that day, so it doesn't predict his verdict: show the owner the screen with the result and the tells beside it as low confidence ([confidence.md](confidence.md)), and fix the tells either way. `eval-use.mjs` lines blind results up against the verdict log every run; if they start predicting it, say so.
 - It's not a taste score. A screen can pass and still be the wrong idea. Only the owner decides that, and it's why direction comes first.
 
 ## 6. The lens pass
