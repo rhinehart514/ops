@@ -18,6 +18,7 @@ Two polished directions that share one untested assumption aren't options. (Lear
 - Prefer subtraction plus one thing done exceptionally, and get the subtraction by folding parts into one structure that holds everything before cutting any. Simple means less to understand at once, not less product. One screen with one job and something real and alive on it beats three long pages that explain everything.
 - Show the product working instead of describing it. Widgets with the product's verbs on them beat cards of sentences.
 - Make every visual property mean one thing on the page (taste #7).
+- Two moves out of the local optimum, every time ([reframe.md](reframe.md)): one direction **cuts** (a region, a step or a component goes, saying what it did), and one **pulls** a part the repo doesn't have where a specialist library does the job better than our generic one. Rearranging today's parts is never the only kind of move.
 - If the right direction needs a new component, start from a real one (taste #3) and build it properly as a reusable part with typed props. Never hand-roll one inside a route.
 - If the brief needs a new visual direction for the whole product, or a change to the design system's shape (new layers, a new token family, a second signature component), stop and bring it to the owner as a decision.
 
